@@ -8,6 +8,7 @@ import (
 	http "github.com/A-Rogachev/gophermart/internal/adapters/http"
 	"github.com/A-Rogachev/gophermart/internal/adapters/http/handler"
 	"github.com/A-Rogachev/gophermart/internal/adapters/logger"
+	services "github.com/A-Rogachev/gophermart/internal/core/services"
 	"github.com/fvbock/endless"
 	"github.com/gin-gonic/gin"
 )
@@ -26,7 +27,12 @@ func main() {
 
 	rg := r.Group("/api/")
 
-	userHandler := handler.NewUserHandler(appLogger)
+	userService, err := services.NewUserService("hello")
+	if err != nil {
+		appLogger.Error(err.Error())
+		os.Exit(0)
+	}
+	userHandler := handler.NewUserHandler(appLogger, userService)
 	orderHandler := handler.NewOrderHandler(appLogger)
 
 	userHandler.RegisterRoutes(rg)

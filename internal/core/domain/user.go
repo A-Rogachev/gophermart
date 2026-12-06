@@ -1,9 +1,9 @@
 package domain
 
 type User struct {
-	login    string
-	password string
-	email    string
-	name     string
-	surname  string
+	Login    string `json:"login"`
+	Password string `json:"password"`
+	Email    string `json:"email"`
+	Name     string `json:"name"`
+	Surname  string `json:"surname"`
 }

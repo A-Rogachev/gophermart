@@ -34,7 +34,7 @@ func LoadConfig() (ServerConfig, error) {
 	flag.StringVar(&cfg.ServerAddress, "a", DefaultServerAddress, "address and port to run server")
 	flag.StringVar(&cfg.LogLevel, "log-level", DefaultLogLevel, "log level")
 
-	flag.StringVar(&cfg.DBconfig.DSN, "d", "123", "database connection settings")
+	flag.StringVar(&cfg.DBconfig.DSN, "d", "", "database connection settings")
 	flag.StringVar(&cfg.DBconfig.DriverName, "dn", DefaultDBDriverName, "driver name")
 
 	flag.StringVar(&cfg.AccrualSysCfg.Address, "r", "", "accrual system address")

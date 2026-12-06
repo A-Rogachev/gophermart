@@ -1,19 +1,30 @@
 package handler
 
 import (
+	"fmt"
 	"net/http"
 
 	ports "github.com/A-Rogachev/gophermart/internal/core/ports"
 	"github.com/gin-gonic/gin"
 )
 
-type UserHandler struct {
-	logger ports.Logger
+type UserService interface {
+	Login(string, string) (string, error)
+	Register(string, string) error
 }
 
-func NewUserHandler(logger ports.Logger) *UserHandler {
+type UserHandler struct {
+	logger  ports.Logger
+	service UserService
+}
+
+func NewUserHandler(
+	logger ports.Logger,
+	service UserService,
+) *UserHandler {
 	return &UserHandler{
-		logger: logger,
+		logger:  logger,
+		service: service,
 	}
 }
 
@@ -31,12 +42,34 @@ func (h *UserHandler) RegisterRoutes(rg *gin.RouterGroup) {
 	}
 }
 
+type LoginForm struct {
+	Login    string `form:"login" binding:"required"`
+	Password string `form:"password" binding:"required"`
+}
+
+func (h *UserHandler) login(c *gin.Context) {
+	var form LoginForm
+	if err := c.ShouldBind(&form); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	token, err := h.service.Login(form.Login, form.Password)
+	if err != nil {
+		h.logger.Error(err.Error())
+	}
+	fmt.Println(token)
+	// 200 — пользователь успешно аутентифицирован;
+	// 400 — неверный формат запроса;
+	// 401 — неверная пара логин/пароль;
+	// 500 — внутренняя ошибка сервера.
+
+	c.JSON(http.StatusOK, gin.H{"status": "logged in"})
+}
+
 func (h *UserHandler) register(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"action": "register_user"})
 }
-func (h *UserHandler) login(c *gin.Context) {
-	c.JSON(http.StatusCreated, gin.H{"action": "login_user"})
-}
+
 func (h *UserHandler) loadOrderNumber(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"action": "load_order_number"})
 }
