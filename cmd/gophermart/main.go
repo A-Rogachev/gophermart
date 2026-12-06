@@ -1,33 +1,33 @@
 package main
 
 import (
+	"log"
+
 	http "github.com/A-Rogachev/gophermart/internal/adapters/http"
+	"github.com/A-Rogachev/gophermart/internal/adapters/logger"
+
 	"github.com/gin-gonic/gin"
 )
 
 func main() {
-	// добавить адаптер для логгера
-	// log := logger.GetLogger("info")
-	// config, err := LoadConfig()
-	// if err != nil {
-	// 	log.Fatal(err)
-	// }
+	cfg, err := LoadConfig()
+	if err != nil {
+		log.Fatal(err.Error())
+	}
 
-	r := gin.Default()
+	r := gin.New()
+
+	log := logger.GetLogger(cfg.LogLevel)
+	r.Use(http.LogMiddleware(log))
+	r.Use(gin.Recovery())
 
 	api := r.Group("/api/")
 
-	userHandler, err := http.NewUserHandler()
-	if err != nil {
-		panic(err)
-	}
-	orderHandler, err := http.NewOrderHandler()
-	if err != nil {
-		panic(err)
-	}
+	userHandler := http.NewUserHandler(log)
+	orderHandler := http.NewOrderHandler(log)
 
 	userHandler.RegisterRoutes(api)
 	orderHandler.RegisterRoutes(api)
 
-	r.Run(":8080")
+	r.Run(cfg.ServerAddress)
 }

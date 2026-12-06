@@ -3,15 +3,18 @@ package http
 import (
 	"net/http"
 
+	ports "github.com/A-Rogachev/gophermart/internal/core/ports"
 	"github.com/gin-gonic/gin"
 )
 
 type UserHandler struct {
-	logger string
+	logger ports.Logger
 }
 
-func NewUserHandler() (*UserHandler, error) {
-	return &UserHandler{}, nil
+func NewUserHandler(logger ports.Logger) *UserHandler {
+	return &UserHandler{
+		logger: logger,
+	}
 }
 
 func (h *UserHandler) RegisterRoutes(rg *gin.RouterGroup) {

@@ -13,10 +13,10 @@ const (
 )
 
 type ServerConfig struct {
-	ServerAddress       string `env:"RUN_ADDRESS"`
-	LogLevel            string
-	DBconfig            DBConfig
-	AccrualSystemConfig AccrualServiceConfig
+	ServerAddress string `env:"RUN_ADDRESS"`
+	LogLevel      string
+	DBconfig      DBConfig
+	AccrualSysCfg AccrualServiceConfig
 }
 
 type DBConfig struct {
@@ -34,19 +34,19 @@ func LoadConfig() (ServerConfig, error) {
 	flag.StringVar(&cfg.ServerAddress, "a", DefaultServerAddress, "address and port to run server")
 	flag.StringVar(&cfg.LogLevel, "log-level", DefaultLogLevel, "log level")
 
-	flag.StringVar(&cfg.DBconfig.DSN, "d", "", "database connection settings")
+	flag.StringVar(&cfg.DBconfig.DSN, "d", "123", "database connection settings")
 	flag.StringVar(&cfg.DBconfig.DriverName, "dn", DefaultDBDriverName, "driver name")
 
-	flag.StringVar(&cfg.AccrualSystemConfig.Address, "r", "", "accrual system address")
+	flag.StringVar(&cfg.AccrualSysCfg.Address, "r", "", "accrual system address")
 
 	flag.Parse()
 
 	accrualAddr, ok := os.LookupEnv("ACCRUAL_SYSTEM_ADDRESS")
 	if ok && accrualAddr != "" {
-		cfg.AccrualSystemConfig.Address = accrualAddr
+		cfg.AccrualSysCfg.Address = accrualAddr
 	}
 	// ранний выход если адрес системы начисления баллов не передан пользователем
-	if cfg.AccrualSystemConfig.Address == "" {
+	if cfg.AccrualSysCfg.Address == "" {
 		return cfg, errors.New("accrual system address not provided")
 	}
 

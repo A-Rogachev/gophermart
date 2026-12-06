@@ -9,12 +9,6 @@ import (
 	"github.com/rs/zerolog"
 )
 
-type Logger interface {
-	Error(string)
-	Info(string)
-	Debug(string)
-}
-
 const (
 	yellowColor string = "\033[33m"
 	redColor    string = "\033[31m"
@@ -37,13 +31,18 @@ func parseLogLevel(level string) zerolog.Level {
 	}
 }
 
-func GetLogger(level string) *zerolog.Logger {
+type ZeroLogger struct {
+	logger zerolog.Logger
+}
+
+func GetLogger(level string) *ZeroLogger {
 	output := zerolog.ConsoleWriter{Out: os.Stdout, TimeFormat: time.RFC3339}
 	output.FormatTimestamp = func(value any) string {
 		return yellowColor + fmt.Sprint(value) + resetColor
 	}
 	output.FormatLevel = func(i any) string {
 		levelName := fmt.Sprint(i)
+		fmt.Println(levelName)
 		var color string
 		switch levelName {
 		case "info":
@@ -57,3 +56,22 @@ func GetLogger(level string) *zerolog.Logger {
 		}
 		return color + strings.ToUpper(fmt.Sprintf("| %-6s|", levelName)) + resetColor
 	}
+	logger := zerolog.New(output).Level(parseLogLevel(level)).With().Timestamp().Logger()
+
+	return &ZeroLogger{logger: logger}
+}
+
+func (l *ZeroLogger) Error(msg string) {
+	event := l.logger.Error()
+	event.Msg(msg)
+}
+
+func (l *ZeroLogger) Info(msg string) {
+	event := l.logger.Info()
+	event.Msg(msg)
+}
+
+func (l *ZeroLogger) Debug(msg string) {
+	event := l.logger.Debug()
+	event.Msg(msg)
+}
