@@ -6,11 +6,28 @@ import (
 )
 
 func main() {
+	// добавить адаптер для логгера
+	// log := logger.GetLogger("info")
+	// config, err := LoadConfig()
+	// if err != nil {
+	// 	log.Fatal(err)
+	// }
+
 	r := gin.Default()
 
 	api := r.Group("/api/")
-	http.RegisterUserRoutes(api)
-	http.RegisterOrderRoutes(api)
+
+	userHandler, err := http.NewUserHandler()
+	if err != nil {
+		panic(err)
+	}
+	orderHandler, err := http.NewOrderHandler()
+	if err != nil {
+		panic(err)
+	}
+
+	userHandler.RegisterRoutes(api)
+	orderHandler.RegisterRoutes(api)
 
 	r.Run(":8080")
 }

@@ -1,5 +1,9 @@
 package domain
 
 type User struct {
-	username string
+	login    string
+	password string
+	email    string
+	name     string
+	surname  string
 }

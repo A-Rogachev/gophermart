@@ -7,13 +7,21 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func RegisterOrderRoutes(rg *gin.RouterGroup) {
+type OrderHandler struct {
+	logger string
+}
+
+func NewOrderHandler() (*OrderHandler, error) {
+	return &OrderHandler{}, nil
+}
+
+func (h *OrderHandler) RegisterRoutes(rg *gin.RouterGroup) {
 	users := rg.Group("/orders")
 	{
-		users.GET("/:number", getOrderInfo)
+		users.GET("/:number", h.getOrderInfo)
 	}
 }
 
-func getOrderInfo(c *gin.Context) {
+func (h *OrderHandler) getOrderInfo(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"action": fmt.Sprint(c.Param("number"))})
 }
