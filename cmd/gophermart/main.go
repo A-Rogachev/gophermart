@@ -1,11 +1,14 @@
 package main
 
 import (
+	"fmt"
 	"log"
+	"os"
 
 	http "github.com/A-Rogachev/gophermart/internal/adapters/http"
+	"github.com/A-Rogachev/gophermart/internal/adapters/http/handler"
 	"github.com/A-Rogachev/gophermart/internal/adapters/logger"
-
+	"github.com/fvbock/endless"
 	"github.com/gin-gonic/gin"
 )
 
@@ -17,17 +20,21 @@ func main() {
 
 	r := gin.New()
 
-	log := logger.GetLogger(cfg.LogLevel)
-	r.Use(http.LogMiddleware(log))
+	appLogger := logger.GetLogger(cfg.LogLevel)
+	r.Use(http.LogMiddleware(appLogger))
 	r.Use(gin.Recovery())
 
-	api := r.Group("/api/")
+	rg := r.Group("/api/")
 
-	userHandler := http.NewUserHandler(log)
-	orderHandler := http.NewOrderHandler(log)
+	userHandler := handler.NewUserHandler(appLogger)
+	orderHandler := handler.NewOrderHandler(appLogger)
 
-	userHandler.RegisterRoutes(api)
-	orderHandler.RegisterRoutes(api)
+	userHandler.RegisterRoutes(rg)
+	orderHandler.RegisterRoutes(rg)
 
-	r.Run(cfg.ServerAddress)
+	if err := endless.ListenAndServe(cfg.ServerAddress, r); err != nil {
+		appLogger.Error(err.Error())
+	}
+	appLogger.Info(fmt.Sprintf("Server on %s stopped", cfg.ServerAddress))
+	os.Exit(0)
 }

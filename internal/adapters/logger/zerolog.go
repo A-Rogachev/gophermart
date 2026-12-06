@@ -42,7 +42,7 @@ func GetLogger(level string) *ZeroLogger {
 	}
 	output.FormatLevel = func(i any) string {
 		levelName := fmt.Sprint(i)
-		fmt.Println(levelName)
+
 		var color string
 		switch levelName {
 		case "info":
