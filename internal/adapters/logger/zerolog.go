@@ -71,6 +71,11 @@ func (l *ZeroLogger) Info(msg string) {
 	event.Msg(msg)
 }
 
+func (l *ZeroLogger) Fatal(msg string) {
+	event := l.logger.Fatal()
+	event.Msg(msg)
+}
+
 func (l *ZeroLogger) Debug(msg string) {
 	event := l.logger.Debug()
 	event.Msg(msg)
