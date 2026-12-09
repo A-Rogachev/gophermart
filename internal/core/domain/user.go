@@ -1,9 +1,15 @@
 package domain
 
+const (
+	loginMaxLength        = 50
+	passwordHashMaxLength = 255
+)
+
 type User struct {
 	Login    string `json:"login"`
 	Password string `json:"password"`
-	Email    string `json:"email"`
-	Name     string `json:"name"`
-	Surname  string `json:"surname"`
+}
+
+func (u *User) Validate() error {
+	return nil
 }

@@ -1,9 +1,9 @@
 -- Создание таблицы для хранения информации о юзере
 
 CREATE TABLE public.users (
-    id INT PRIMARY KEY,
+    id INT primary key generated always as identity,
     login VARCHAR(50) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
+    password VARCHAR(255) NOT NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 

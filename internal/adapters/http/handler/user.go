@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 
@@ -10,7 +11,7 @@ import (
 
 type UserService interface {
 	Login(string, string) (string, error)
-	Register(string, string) error
+	Register(context.Context, ports.RegisterUserInput) error
 }
 
 type UserHandler struct {
@@ -42,6 +43,28 @@ func (h *UserHandler) RegisterRoutes(rg *gin.RouterGroup) {
 	}
 }
 
+type RegisterForm struct {
+	Login    string `form:"login" binding:"required"`
+	Password string `form:"password" binding:"required"`
+}
+
+func (h *UserHandler) register(c *gin.Context) {
+	var form RegisterForm
+	if err := c.ShouldBind(&form); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	err := h.service.Register(
+		c.Request.Context(),
+		ports.RegisterUserInput{Login: form.Login, Pass: form.Password},
+	)
+	if err != nil { // проверить на тип ошибки
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"action": "register_user"})
+}
+
 type LoginForm struct {
 	Login    string `form:"login" binding:"required"`
 	Password string `form:"password" binding:"required"`
@@ -64,10 +87,6 @@ func (h *UserHandler) login(c *gin.Context) {
 	// 500 — внутренняя ошибка сервера.
 
 	c.JSON(http.StatusOK, gin.H{"status": "logged in"})
-}
-
-func (h *UserHandler) register(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"action": "register_user"})
 }
 
 func (h *UserHandler) loadOrderNumber(c *gin.Context) {

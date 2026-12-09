@@ -34,11 +34,8 @@ func main() {
 	r.Use(gin.Recovery())
 	rg := r.Group("/api/")
 
-	userService, err := services.NewUserService("hello")
-	if err != nil {
-		appLogger.Error(err.Error())
-		return
-	}
+	userRepository := db.NewUserRepository(conn)
+	userService := services.NewUserService(userRepository)
 
 	userHandler := handler.NewUserHandler(appLogger, userService)
 	orderHandler := handler.NewOrderHandler(appLogger)
