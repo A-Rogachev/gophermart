@@ -29,18 +29,28 @@ func main() {
 		log.Fatalf("Migration failed: %v", err)
 	}
 
+	userRepository := db.NewUserRepository(conn)
+	userService := services.NewUserService(userRepository)
+	orderRepository := db.NewOrderRepository(conn)
+	orderService := services.NewOrderService(orderRepository)
+
 	r := gin.New()
 	r.Use(http.LogMiddleware(appLogger))
 	r.Use(gin.Recovery())
 	rg := r.Group("/api/")
 
-	userRepository := db.NewUserRepository(conn)
-	userService := services.NewUserService(userRepository)
+	publicUser := rg.Group("/user")
+	protectedAPI := rg.Group("")
+	protectedAPI.Use(http.AuthMiddleware(userRepository))
 
-	userHandler := handler.NewUserHandler(appLogger, userService)
+	protectedUser := protectedAPI.Group("/user")
+
+	userHandler := handler.NewUserHandler(appLogger, userService, orderService)
 	orderHandler := handler.NewOrderHandler(appLogger)
-	userHandler.RegisterRoutes(rg)
-	orderHandler.RegisterRoutes(rg)
+
+	userHandler.RegisterPublicRoutes(publicUser)
+	userHandler.RegisterProtectedRoutes(protectedUser)
+	orderHandler.RegisterRoutes(protectedAPI)
 
 	if err := endless.ListenAndServe(cfg.ServerAddress, r); err != nil {
 		appLogger.Error(err.Error())

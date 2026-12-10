@@ -3,6 +3,7 @@ package handler
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
 
 	"github.com/A-Rogachev/gophermart/internal/core/domain"
@@ -17,31 +18,42 @@ type UserService interface {
 	Register(context.Context, ports.RegisterUserInput) error
 }
 
+type OrderService interface {
+	CreateOrder(context.Context, string, int) error
+}
+
 type UserHandler struct {
-	logger  ports.Logger
-	service UserService
+	logger       ports.Logger
+	userService  UserService
+	orderService OrderService
 }
 
 func NewUserHandler(
 	logger ports.Logger,
-	service UserService,
+	userService UserService,
+	orderService OrderService,
 ) *UserHandler {
 	return &UserHandler{
-		logger:  logger,
-		service: service,
+		logger:       logger,
+		userService:  userService,
+		orderService: orderService,
 	}
 }
 
-func (h *UserHandler) RegisterRoutes(rg *gin.RouterGroup) {
-	users := rg.Group("/user")
+func (h *UserHandler) RegisterPublicRoutes(rg *gin.RouterGroup) {
 	{
-		users.POST("/register", h.register)
-		users.POST("/login", h.login)
-		users.POST("/orders", h.loadOrderNumber)
-		users.GET("/orders", h.getLoadedOrders)
-		users.GET("/balance", h.getBalance)
-		users.POST("/balance/withdraw", h.debitFunds)
-		users.GET("/withdrawals", h.withdrawalsInfo)
+		rg.POST("/register", h.register)
+		rg.POST("/login", h.login)
+	}
+}
+
+func (h *UserHandler) RegisterProtectedRoutes(rg *gin.RouterGroup) {
+	{
+		rg.POST("/orders", h.loadOrderNumber)
+		rg.GET("/orders", h.getLoadedOrders)
+		rg.GET("/balance", h.getBalance)
+		rg.POST("/balance/withdraw", h.debitFunds)
+		rg.GET("/withdrawals", h.withdrawalsInfo)
 
 	}
 }
@@ -57,7 +69,7 @@ func (h *UserHandler) register(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	err := h.service.Register(
+	err := h.userService.Register(
 		c.Request.Context(),
 		ports.RegisterUserInput{Login: form.Login, Pass: form.Password},
 	)
@@ -78,7 +90,7 @@ func (h *UserHandler) login(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	token, err := h.service.Login(
+	token, err := h.userService.Login(
 		c.Request.Context(),
 		ports.RegisterUserInput{Login: form.Login, Pass: form.Password},
 	)
@@ -101,9 +113,43 @@ func (h *UserHandler) login(c *gin.Context) {
 	c.Status(http.StatusOK)
 }
 
+// проверять авторизацию здесь - нужен middleware?
 func (h *UserHandler) loadOrderNumber(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"action": "load_order_number"})
+
+	var bodyBytes []byte
+	if c.Request.Body != nil {
+		bodyBytes, _ = io.ReadAll(c.Request.Body)
+	}
+
+	value, exists := c.Get("user_id")
+	if !exists {
+		c.AbortWithStatus(http.StatusUnauthorized)
+		return
+	}
+	userID, ok := value.(int)
+	if !ok {
+		c.AbortWithStatus(http.StatusInternalServerError)
+		return
+	}
+	// проверить разные типы ошибок
+	err := h.orderService.CreateOrder(c.Request.Context(), string(bodyBytes), userID)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	c.Status(http.StatusAccepted)
 }
+
+// Возможные коды ответа:
+
+//     200 — номер заказа уже был загружен этим пользователем;
+//     202 — новый номер заказа принят в обработку;
+//     400 — неверный формат запроса;
+//     401 — пользователь не аутентифицирован;
+//     409 — номер заказа уже был загружен другим пользователем;
+//     422 — неверный формат номера заказа;
+//     500 — внутренняя ошибка сервера.
+
 func (h *UserHandler) getLoadedOrders(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"action": "get_loaded_orders"})
 }

@@ -39,6 +39,12 @@ const upsertToken = `
 	RETURNING token;
 `
 
+const getUserIDByToken = `
+	SELECT user_id
+	FROM user_tokens
+	WHERE token = $1;
+`
+
 type UserRepository struct {
 	conn *sql.DB
 }
@@ -94,4 +100,13 @@ func (r *UserRepository) UpsertToken(ctx context.Context, userID int, token stri
 		return err
 	}
 	return nil
+}
+
+func (r *UserRepository) GetUserIDByToken(ctx context.Context, token string) (int, error) {
+	var userId int
+	err := r.conn.QueryRowContext(ctx, getUserIDByToken, token).Scan(&userId)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, errors.New("user not found")
+	}
+	return userId, nil
 }

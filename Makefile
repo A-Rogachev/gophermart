@@ -19,4 +19,4 @@ dbshell: ## Вход в psql контейнера с Postgres
 	sudo docker compose exec -it postgres psql -U postgres -d gophermart
 
 migration: ## Создание новой миграции
-	migrate create -ext sql -dir ./migrations -seq $(NAME)
+	migrate create -ext sql -dir ./internal/adapters/repository/postgres/migrations -seq $(NAME)
