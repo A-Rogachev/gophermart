@@ -5,6 +5,9 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+
+	"github.com/A-Rogachev/gophermart/internal/core/domain"
+	"github.com/A-Rogachev/gophermart/internal/core/ports"
 )
 
 const insertUser = `
@@ -17,7 +20,24 @@ const insertUser = `
 	RETURNING id;
 `
 
-var ErrLoginAlreadyExists = errors.New("user with this login already exists")
+const findUser = `
+	SELECT id, password
+	FROM users
+	WHERE login = $1;
+`
+
+const upsertToken = `
+	INSERT INTO public.user_tokens (
+		user_id,
+		token
+	)
+	VALUES ($1, $2)
+	ON CONFLICT (user_id)
+	DO UPDATE SET
+	    token = EXCLUDED.token,
+	    created_at = CURRENT_TIMESTAMP
+	RETURNING token;
+`
 
 type UserRepository struct {
 	conn *sql.DB
@@ -33,7 +53,6 @@ func (r *UserRepository) RegisterUser(
 	passwordHash string,
 ) error {
 	var id int64
-
 	err := r.conn.QueryRowContext(
 		ctx,
 		insertUser,
@@ -42,12 +61,37 @@ func (r *UserRepository) RegisterUser(
 	).Scan(&id)
 
 	if errors.Is(err, sql.ErrNoRows) {
-		return ErrLoginAlreadyExists
+		return domain.ErrLoginAlreadyExists
 	}
-
 	if err != nil {
 		return fmt.Errorf("register user: %w", err)
 	}
+	return nil
+}
 
+func (r *UserRepository) FindByLogin(ctx context.Context, login string) (ports.LoginUserOutput, error) {
+	var user ports.LoginUserOutput
+	err := r.conn.QueryRowContext(
+		ctx,
+		findUser,
+		login,
+	).Scan(
+		&user.Id,
+		&user.HashedPass,
+	)
+	if errors.Is(err, sql.ErrNoRows) {
+		return user, domain.InvalidCredentials
+	}
+	if err != nil {
+		return user, fmt.Errorf("login user: %w", err)
+	}
+	return user, nil
+}
+
+func (r *UserRepository) UpsertToken(ctx context.Context, userID int, token string) error {
+	_, err := r.conn.ExecContext(ctx, upsertToken, userID, token)
+	if err != nil {
+		return err
+	}
 	return nil
 }

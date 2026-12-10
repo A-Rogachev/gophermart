@@ -5,8 +5,7 @@ type RegisterUserInput struct {
 	Pass  string
 }
 
-type RegisterUserOutput struct {
-	Id        int
-	Login     string
-	CreatedAt string
+type LoginUserOutput struct {
+	Id         int
+	HashedPass string
 }

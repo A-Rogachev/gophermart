@@ -2,15 +2,18 @@ package handler
 
 import (
 	"context"
-	"fmt"
+	"errors"
 	"net/http"
 
+	"github.com/A-Rogachev/gophermart/internal/core/domain"
 	ports "github.com/A-Rogachev/gophermart/internal/core/ports"
 	"github.com/gin-gonic/gin"
 )
 
+const CookieTokenMaxAge = 300
+
 type UserService interface {
-	Login(string, string) (string, error)
+	Login(context.Context, ports.RegisterUserInput) (string, error)
 	Register(context.Context, ports.RegisterUserInput) error
 }
 
@@ -43,13 +46,13 @@ func (h *UserHandler) RegisterRoutes(rg *gin.RouterGroup) {
 	}
 }
 
-type RegisterForm struct {
+type UserCredentialsForm struct {
 	Login    string `form:"login" binding:"required"`
 	Password string `form:"password" binding:"required"`
 }
 
 func (h *UserHandler) register(c *gin.Context) {
-	var form RegisterForm
+	var form UserCredentialsForm
 	if err := c.ShouldBind(&form); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -58,35 +61,44 @@ func (h *UserHandler) register(c *gin.Context) {
 		c.Request.Context(),
 		ports.RegisterUserInput{Login: form.Login, Pass: form.Password},
 	)
-	if err != nil { // проверить на тип ошибки
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+	if err != nil {
+		if errors.Is(domain.ErrLoginAlreadyExists, err) {
+			c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
+		} else {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		}
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"action": "register_user"})
 }
 
-type LoginForm struct {
-	Login    string `form:"login" binding:"required"`
-	Password string `form:"password" binding:"required"`
-}
-
 func (h *UserHandler) login(c *gin.Context) {
-	var form LoginForm
+	var form UserCredentialsForm
 	if err := c.ShouldBind(&form); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	token, err := h.service.Login(form.Login, form.Password)
+	token, err := h.service.Login(
+		c.Request.Context(),
+		ports.RegisterUserInput{Login: form.Login, Pass: form.Password},
+	)
 	if err != nil {
-		h.logger.Error(err.Error())
+		if errors.Is(domain.InvalidCredentials, err) {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
+		} else {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		}
+		return
 	}
-	fmt.Println(token)
-	// 200 — пользователь успешно аутентифицирован;
-	// 400 — неверный формат запроса;
-	// 401 — неверная пара логин/пароль;
-	// 500 — внутренняя ошибка сервера.
-
-	c.JSON(http.StatusOK, gin.H{"status": "logged in"})
+	cookie := http.Cookie{
+		Name:     "Authorization",
+		Value:    token,
+		MaxAge:   CookieTokenMaxAge,
+		Path:     "/",
+		HttpOnly: true,
+	}
+	c.SetCookieData(&cookie)
+	c.Status(http.StatusOK)
 }
 
 func (h *UserHandler) loadOrderNumber(c *gin.Context) {
