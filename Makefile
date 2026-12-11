@@ -20,3 +20,9 @@ dbshell: ## Вход в psql контейнера с Postgres
 
 migration: ## Создание новой миграции
 	migrate create -ext sql -dir ./internal/adapters/repository/postgres/migrations -seq $(NAME)
+
+migrate-back: ## Откат миграций назад на 1
+	migrate \
+      -path ./internal/adapters/repository/postgres/migrations \
+      -database "postgres://postgres:password@127.0.0.1:5434/gophermart?sslmode=disable" \
+      down 1

@@ -34,8 +34,8 @@ func NewAuthHandler(
 
 func (h *AuthHandler) RegisterRoutes(rg *gin.RouterGroup) {
 	{
-		rg.POST("user/register", h.register)
-		rg.POST("user/login", h.login)
+		rg.POST("register", h.register)
+		rg.POST("login", h.login)
 	}
 }
 

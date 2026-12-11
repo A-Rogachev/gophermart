@@ -33,12 +33,8 @@ func NewOrderHandler(
 
 func (h *OrderHandler) RegisterRoutes(rg *gin.RouterGroup) {
 	{
-		rg.POST("user/orders", h.loadOrder)
-		rg.GET("user/orders", h.getOrders)
-		rg.GET("/balance", h.getBalance)
-		// rg.POST("/balance/withdraw", h.debitFunds)
-		// rg.GET("/withdrawals", h.withdrawalsInfo)
-
+		rg.POST("orders", h.loadOrder)
+		rg.GET("orders", h.getOrders)
 	}
 }
 
@@ -49,12 +45,7 @@ func (h *OrderHandler) loadOrder(c *gin.Context) {
 		bodyBytes, _ = io.ReadAll(c.Request.Body)
 	}
 
-	value, exists := c.Get("user_id")
-	if !exists {
-		c.AbortWithStatus(http.StatusUnauthorized)
-		return
-	}
-	userID, ok := value.(int)
+	userID, ok := getUserID(c)
 	if !ok {
 		c.AbortWithStatus(http.StatusInternalServerError)
 		return
@@ -69,12 +60,7 @@ func (h *OrderHandler) loadOrder(c *gin.Context) {
 }
 
 func (h *OrderHandler) getOrders(c *gin.Context) {
-	value, exists := c.Get("user_id")
-	if !exists {
-		c.AbortWithStatus(http.StatusUnauthorized)
-		return
-	}
-	userID, ok := value.(int)
+	userID, ok := getUserID(c)
 	if !ok {
 		c.AbortWithStatus(http.StatusInternalServerError)
 		return
@@ -86,14 +72,3 @@ func (h *OrderHandler) getOrders(c *gin.Context) {
 	// проверить на различные типы ошибок
 	c.JSON(http.StatusOK, userOrders)
 }
-
-func (h *OrderHandler) getBalance(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"action": "get_balance"})
-}
-
-// func (h *UserHandler) debitFunds(c *gin.Context) {
-// 	c.JSON(http.StatusOK, gin.H{"action": "debit_funds"})
-// }
-// func (h *UserHandler) withdrawalsInfo(c *gin.Context) {
-// 	c.JSON(http.StatusAccepted, gin.H{"action": "withdr_info"})
-// }
