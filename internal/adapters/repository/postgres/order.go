@@ -5,6 +5,7 @@ import (
 	"database/sql"
 
 	"github.com/A-Rogachev/gophermart/internal/core/domain"
+	"github.com/A-Rogachev/gophermart/internal/core/ports"
 )
 
 const insertOrder = `
@@ -15,6 +16,13 @@ const insertOrder = `
 	VALUES ($1, $2);
 `
 
+const getOrders = `
+	SELECT user_id, number, status, uploaded_at
+	FROM public.orders
+	WHERE user_id = $1
+	ORDER BY uploaded_at;
+`
+
 type OrderRepository struct {
 	conn *sql.DB
 }
@@ -23,10 +31,44 @@ func NewOrderRepository(conn *sql.DB) *OrderRepository {
 	return &OrderRepository{conn: conn}
 }
 
-func (r *OrderRepository) SaveOrder(ctx context.Context, order *domain.Order) error {
+func (r *OrderRepository) SaveOrder(ctx context.Context, order ports.CreateOrderInput) error {
 	_, err := r.conn.ExecContext(ctx, insertOrder, order.UserID, order.Number)
 	if err != nil {
 		return err
 	}
 	return nil
+}
+
+func (r *OrderRepository) GetOrdersByUserID(
+	ctx context.Context,
+	userID int,
+) ([]domain.Order, error) {
+	rows, err := r.conn.QueryContext(ctx, getOrders, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var orders []domain.Order
+
+	for rows.Next() {
+		var order domain.Order
+
+		if err := rows.Scan(
+			&order.UserID,
+			&order.Number,
+			&order.Status,
+			&order.UploadedAt,
+		); err != nil {
+			return nil, err
+		}
+
+		orders = append(orders, order)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return orders, nil
 }

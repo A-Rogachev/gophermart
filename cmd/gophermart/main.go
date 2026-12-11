@@ -30,26 +30,23 @@ func main() {
 	}
 
 	userRepository := db.NewUserRepository(conn)
-	userService := services.NewUserService(userRepository)
+	authService := services.NewAuthService(userRepository)
 	orderRepository := db.NewOrderRepository(conn)
 	orderService := services.NewOrderService(orderRepository)
 
 	r := gin.New()
 	r.Use(http.LogMiddleware(appLogger))
 	r.Use(gin.Recovery())
-	rg := r.Group("/api/")
+	rg := r.Group("/api")
 
-	publicUser := rg.Group("/user")
-	protectedAPI := rg.Group("")
+	publicAPI := rg.Group("/")
+	protectedAPI := rg.Group("/")
 	protectedAPI.Use(http.AuthMiddleware(userRepository))
 
-	protectedUser := protectedAPI.Group("/user")
+	authHandler := handler.NewAuthHandler(appLogger, authService)
+	orderHandler := handler.NewOrderHandler(appLogger, orderService)
 
-	userHandler := handler.NewUserHandler(appLogger, userService, orderService)
-	orderHandler := handler.NewOrderHandler(appLogger)
-
-	userHandler.RegisterPublicRoutes(publicUser)
-	userHandler.RegisterProtectedRoutes(protectedUser)
+	authHandler.RegisterRoutes(publicAPI)
 	orderHandler.RegisterRoutes(protectedAPI)
 
 	if err := endless.ListenAndServe(cfg.ServerAddress, r); err != nil {

@@ -24,8 +24,18 @@ func (s *OrderService) CreateOrder(
 	if err != nil {
 		return domain.InvalidOrderNumber
 	}
-	if err = s.repository.SaveOrder(ctx, order); err != nil {
+	if err = s.repository.SaveOrder(ctx, ports.CreateOrderInput{
+		Number: string(order.Number), UserID: order.UserID,
+	}); err != nil {
 		return err
 	}
 	return nil
+}
+
+func (s *OrderService) GetUserOrders(ctx context.Context, userID int) ([]domain.Order, error) {
+	orders, err := s.repository.GetOrdersByUserID(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	return orders, nil
 }
