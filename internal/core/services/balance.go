@@ -18,3 +18,7 @@ func NewBalanceService(repo ports.BalanceRepository) *BalanceService {
 func (s *BalanceService) GetBalance(ctx context.Context, userID int) (domain.Balance, error) {
 	return s.repository.GetUserBalance(ctx, userID)
 }
+
+func (s *BalanceService) GetWithdrawals(ctx context.Context, userID int) ([]domain.Withdrawal, error) {
+	return s.repository.GetUserWithdrawals(ctx, userID)
+}

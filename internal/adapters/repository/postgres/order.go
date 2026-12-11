@@ -20,7 +20,7 @@ const getOrders = `
 	SELECT user_id, number, status, uploaded_at
 	FROM public.orders
 	WHERE user_id = $1
-	ORDER BY uploaded_at;
+	ORDER BY uploaded_at DESC;
 `
 
 type OrderRepository struct {

@@ -40,10 +40,10 @@ func main() {
 	r := gin.New()
 	r.Use(http.LogMiddleware(appLogger))
 	r.Use(gin.Recovery())
+
 	rg := r.Group("/api/user")
 
-	publicAPI := rg.Group("/")
-	protectedAPI := rg.Group("/")
+	publicAPI, protectedAPI := rg.Group("/"), rg.Group("/")
 	protectedAPI.Use(http.AuthMiddleware(userRepo))
 
 	authHandler := handler.NewAuthHandler(appLogger, authService)
