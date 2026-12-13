@@ -11,8 +11,8 @@ type OrderRepository interface {
 	GetOrdersByUserID(context.Context, int) ([]domain.Order, error)
 }
 
-type UserRepository interface {
-	RegisterUser(context.Context, string, string) error
+type AuthRepository interface {
+	RegisterAndAuthenticate(context.Context, string, string, string) error
 	FindByLogin(context.Context, string) (LoginUserOutput, error)
 	UpsertToken(context.Context, int, string) error
 	GetUserIDByToken(context.Context, string) (int, error)

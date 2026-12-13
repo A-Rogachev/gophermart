@@ -29,14 +29,7 @@ func main() {
 		log.Fatalf("Migration failed: %v", err)
 	}
 
-	userRepo := db.NewUserRepository(conn)
-	orderRepo := db.NewOrderRepository(conn)
-	balanceRepo := db.NewBalanceRepository(conn)
-
-	authService := services.NewAuthService(userRepo)
-	orderService := services.NewOrderService(orderRepo)
-	balanceService := services.NewBalanceService(balanceRepo)
-
+	authRepo := db.NewAuthRepository(conn)
 	r := gin.New()
 	r.Use(http.LogMiddleware(appLogger))
 	r.Use(gin.Recovery())
@@ -44,12 +37,23 @@ func main() {
 	rg := r.Group("/api/user")
 
 	publicAPI, protectedAPI := rg.Group("/"), rg.Group("/")
-	protectedAPI.Use(http.AuthMiddleware(userRepo))
+	protectedAPI.Use(http.AuthMiddleware(authRepo))
 
-	authHandler := handler.NewAuthHandler(appLogger, authService)
-	orderHandler := handler.NewOrderHandler(appLogger, orderService)
-	balanceHandler := handler.NewBalanceHandler(appLogger, balanceService)
+	// Создание хендлеров для обработки запросов
+	authHandler := handler.NewAuthHandler(
+		appLogger,
+		services.NewAuthService(authRepo),
+	)
+	orderHandler := handler.NewOrderHandler(
+		appLogger,
+		services.NewOrderService(db.NewOrderRepository(conn)),
+	)
+	balanceHandler := handler.NewBalanceHandler(
+		appLogger,
+		services.NewBalanceService(db.NewBalanceRepository(conn)),
+	)
 
+	// Регистрация маршрутов приложения
 	authHandler.RegisterRoutes(publicAPI)
 	orderHandler.RegisterRoutes(protectedAPI)
 	balanceHandler.RegisterRoutes(protectedAPI)

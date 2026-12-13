@@ -1,8 +1,8 @@
 package ports
 
 type RegisterUserInput struct {
-	Login string
-	Pass  string
+	Login    string
+	Password string
 }
 
 type LoginUserOutput struct {

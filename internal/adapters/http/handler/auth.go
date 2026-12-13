@@ -11,10 +11,11 @@ import (
 )
 
 const CookieTokenMaxAge = 300
+const InvalidRequestBodyMsg = "invalid request body"
 
 type AuthService interface {
 	Login(context.Context, ports.RegisterUserInput) (string, error)
-	Register(context.Context, ports.RegisterUserInput) error
+	Register(context.Context, ports.RegisterUserInput) (string, error)
 }
 
 type AuthHandler struct {
@@ -34,26 +35,46 @@ func NewAuthHandler(
 
 func (h *AuthHandler) RegisterRoutes(rg *gin.RouterGroup) {
 	{
-		rg.POST("register", h.register)
+		rg.POST("register", h.Register)
 		rg.POST("login", h.login)
 	}
 }
 
-type UserCredentialsForm struct {
-	Login    string `form:"login" binding:"required"`
-	Password string `form:"password" binding:"required"`
+type UserCredentials struct {
+	Login    string `json:"login" binding:"required,max=50"`
+	Password string `json:"password" binding:"required"`
 }
 
-func (h *AuthHandler) register(c *gin.Context) {
-	var form UserCredentialsForm
-	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+func (h *AuthHandler) getformErrors(err error) gin.H {
+	formErrors := parseValidationErrors(err)
+	if len(formErrors) > 0 {
+		return gin.H{"errors": formErrors}
+	}
+	return gin.H{"error": InvalidRequestBodyMsg}
+}
+
+func (h *AuthHandler) getAuthCookie(token string) *http.Cookie {
+	cookie := http.Cookie{
+		Name:     "Authorization",
+		Value:    token,
+		MaxAge:   CookieTokenMaxAge,
+		Path:     "/",
+		HttpOnly: true,
+	}
+	return &cookie
+}
+
+func (h *AuthHandler) Register(c *gin.Context) {
+	var form UserCredentials
+	if err := c.ShouldBindJSON(&form); err != nil {
+		c.JSON(http.StatusBadRequest, h.getformErrors(err))
 		return
 	}
-	err := h.authService.Register(
-		c.Request.Context(),
-		ports.RegisterUserInput{Login: form.Login, Pass: form.Password},
-	)
+
+	context := c.Request.Context()
+	userIn := ports.RegisterUserInput{Login: form.Login, Password: form.Password}
+
+	token, err := h.authService.Register(context, userIn)
 	if err != nil {
 		if errors.Is(err, domain.ErrLoginAlreadyExists) {
 			c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
@@ -62,30 +83,20 @@ func (h *AuthHandler) register(c *gin.Context) {
 		}
 		return
 	}
-	token, err := h.authService.Login(
-		c.Request.Context(),
-		ports.RegisterUserInput{Login: form.Login, Pass: form.Password},
-	)
-	cookie := http.Cookie{
-		Name:     "Authorization",
-		Value:    token,
-		MaxAge:   CookieTokenMaxAge,
-		Path:     "/",
-		HttpOnly: true,
-	}
-	c.SetCookieData(&cookie)
+	c.SetCookieData(h.getAuthCookie(token))
 	c.Status(http.StatusOK)
 }
 
 func (h *AuthHandler) login(c *gin.Context) {
-	var form UserCredentialsForm
-	if err := c.ShouldBind(&form); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+	var form UserCredentials
+	if err := c.ShouldBindJSON(&form); err != nil {
+		c.JSON(http.StatusBadRequest, h.getformErrors(err))
 		return
 	}
+
 	token, err := h.authService.Login(
 		c.Request.Context(),
-		ports.RegisterUserInput{Login: form.Login, Pass: form.Password},
+		ports.RegisterUserInput{Login: form.Login, Password: form.Password},
 	)
 	if err != nil {
 		if errors.Is(err, domain.ErrInvalidCredentials) {
@@ -95,13 +106,6 @@ func (h *AuthHandler) login(c *gin.Context) {
 		}
 		return
 	}
-	cookie := http.Cookie{
-		Name:     "Authorization",
-		Value:    token,
-		MaxAge:   CookieTokenMaxAge,
-		Path:     "/",
-		HttpOnly: true,
-	}
-	c.SetCookieData(&cookie)
+	c.SetCookieData(h.getAuthCookie(token))
 	c.Status(http.StatusOK)
 }

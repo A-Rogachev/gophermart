@@ -45,37 +45,49 @@ const getUserIDByToken = `
 	WHERE token = $1;
 `
 
-type UserRepository struct {
+type AuthRepository struct {
 	conn *sql.DB
 }
 
-func NewUserRepository(conn *sql.DB) *UserRepository {
-	return &UserRepository{conn: conn}
+func NewAuthRepository(conn *sql.DB) *AuthRepository {
+	return &AuthRepository{conn: conn}
 }
 
-func (r *UserRepository) RegisterUser(
+func (r *AuthRepository) RegisterAndAuthenticate(
 	ctx context.Context,
 	login string,
-	passwordHash string,
+	password string,
+	token string,
 ) error {
-	var id int64
-	err := r.conn.QueryRowContext(
-		ctx,
-		insertUser,
-		login,
-		passwordHash,
-	).Scan(&id)
-
-	if errors.Is(err, sql.ErrNoRows) {
-		return domain.ErrLoginAlreadyExists
-	}
+	tx, err := r.conn.Begin()
 	if err != nil {
-		return fmt.Errorf("register user: %w", err)
+		return err
+	}
+
+	var userID int
+	err = tx.QueryRowContext(ctx, insertUser, login, password).Scan(&userID)
+	if err != nil {
+		tx.Rollback()
+		if errors.Is(err, sql.ErrNoRows) {
+			return domain.ErrLoginAlreadyExists
+		} else {
+			return fmt.Errorf("register user: %w", err)
+		}
+	}
+	fmt.Println(userID)
+	err = tx.QueryRowContext(ctx, upsertToken, userID, token).Scan(&token)
+	if err != nil {
+		tx.Rollback()
+		return err
+	}
+	err = tx.Commit()
+	if err != nil {
+		return err
 	}
 	return nil
 }
 
-func (r *UserRepository) FindByLogin(ctx context.Context, login string) (ports.LoginUserOutput, error) {
+func (r *AuthRepository) FindByLogin(ctx context.Context, login string) (ports.LoginUserOutput, error) {
 	var user ports.LoginUserOutput
 	err := r.conn.QueryRowContext(
 		ctx,
@@ -94,7 +106,7 @@ func (r *UserRepository) FindByLogin(ctx context.Context, login string) (ports.L
 	return user, nil
 }
 
-func (r *UserRepository) UpsertToken(ctx context.Context, userID int, token string) error {
+func (r *AuthRepository) UpsertToken(ctx context.Context, userID int, token string) error {
 	_, err := r.conn.ExecContext(ctx, upsertToken, userID, token)
 	if err != nil {
 		return err
@@ -102,7 +114,7 @@ func (r *UserRepository) UpsertToken(ctx context.Context, userID int, token stri
 	return nil
 }
 
-func (r *UserRepository) GetUserIDByToken(ctx context.Context, token string) (int, error) {
+func (r *AuthRepository) GetUserIDByToken(ctx context.Context, token string) (int, error) {
 	var userID int
 	err := r.conn.QueryRowContext(ctx, getUserIDByToken, token).Scan(&userID)
 	if errors.Is(err, sql.ErrNoRows) {
