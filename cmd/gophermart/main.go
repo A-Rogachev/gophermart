@@ -30,6 +30,7 @@ func main() {
 	}
 
 	authRepo := db.NewAuthRepository(conn)
+
 	r := gin.New()
 	r.Use(http.LogMiddleware(appLogger))
 	r.Use(gin.Recovery())

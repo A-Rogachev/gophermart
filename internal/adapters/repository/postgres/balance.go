@@ -22,6 +22,25 @@ const getUserWithdrawals = `
 	ORDER BY processed_at DESC;
 `
 
+const withdrawBalanceQuery = `
+UPDATE public.user_balances
+SET
+    current = current - $2,
+    withdrawn = withdrawn + $2
+WHERE user_id = $1
+  AND current >= $2
+`
+
+const createWithdrawalQuery = `
+INSERT INTO public.withdrawals (
+    user_id,
+    order_number,
+    amount,
+    processed_at
+)
+VALUES ($1, $2, $3, CURRENT_TIMESTAMP)
+`
+
 type BalanceRepository struct {
 	conn *sql.DB
 }
@@ -41,11 +60,11 @@ func (r *BalanceRepository) GetUserBalance(
 		userID,
 	).Scan(&balance.Current, &balance.Withdrawn)
 
-	if errors.Is(err, sql.ErrNoRows) {
-		return balance, errors.New("balance not found")
-	}
 	if err != nil {
-		return balance, fmt.Errorf("get user balance: %w", err)
+		if errors.Is(err, sql.ErrNoRows) {
+			return balance, fmt.Errorf("get user -%d- balance: %w", userID, err)
+		}
+		return balance, fmt.Errorf("get user -%d- balance: %w", userID, err)
 	}
 	return balance, nil
 }
@@ -60,11 +79,9 @@ func (r *BalanceRepository) GetUserWithdrawals(
 	}
 	defer rows.Close()
 
-	var wds []domain.Withdrawal
-
+	var ws []domain.Withdrawal
 	for rows.Next() {
 		var wd domain.Withdrawal
-
 		if err := rows.Scan(
 			&wd.ID,
 			&wd.UserID,
@@ -72,15 +89,38 @@ func (r *BalanceRepository) GetUserWithdrawals(
 			&wd.Sum,
 			&wd.ProcessedAt,
 		); err != nil {
-			return nil, err
+			return nil, fmt.Errorf("user -%d- withdraw -%d-: %w", wd.ID, userID, err)
 		}
-
-		wds = append(wds, wd)
+		ws = append(ws, wd)
 	}
-
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
+	return ws, nil
+}
 
-	return wds, nil
+func (r *BalanceRepository) ProcessWithdrawal(
+	ctx context.Context,
+	userID int,
+	orderNumber string,
+	amount float64,
+) error {
+	result, err := r.conn.ExecContext(
+		ctx,
+		withdrawBalanceQuery,
+		userID,
+		amount,
+	)
+	if err != nil {
+		return err
+	}
+
+	affected, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if affected == 0 {
+		return domain.ErrInsufficientFunds
+	}
+	return nil
 }

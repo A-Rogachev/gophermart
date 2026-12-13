@@ -3,6 +3,7 @@ package handler
 import (
 	"errors"
 
+	"github.com/gin-gonic/gin"
 	"github.com/go-playground/validator/v10"
 )
 
@@ -39,4 +40,12 @@ func parseValidationErrors(err error) []FormError {
 	}
 
 	return result
+}
+
+func getformErrors(err error) gin.H {
+	formErrors := parseValidationErrors(err)
+	if len(formErrors) > 0 {
+		return gin.H{"errors": formErrors}
+	}
+	return gin.H{"error": InvalidRequestBodyMsg}
 }

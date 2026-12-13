@@ -21,4 +21,5 @@ type AuthRepository interface {
 type BalanceRepository interface {
 	GetUserBalance(context.Context, int) (domain.Balance, error)
 	GetUserWithdrawals(context.Context, int) ([]domain.Withdrawal, error)
+	ProcessWithdrawal(context.Context, int, string, float64) error
 }

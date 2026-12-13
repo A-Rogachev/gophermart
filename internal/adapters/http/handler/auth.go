@@ -45,14 +45,6 @@ type UserCredentials struct {
 	Password string `json:"password" binding:"required"`
 }
 
-func (h *AuthHandler) getformErrors(err error) gin.H {
-	formErrors := parseValidationErrors(err)
-	if len(formErrors) > 0 {
-		return gin.H{"errors": formErrors}
-	}
-	return gin.H{"error": InvalidRequestBodyMsg}
-}
-
 func (h *AuthHandler) getAuthCookie(token string) *http.Cookie {
 	cookie := http.Cookie{
 		Name:     "Authorization",
@@ -67,7 +59,7 @@ func (h *AuthHandler) getAuthCookie(token string) *http.Cookie {
 func (h *AuthHandler) Register(c *gin.Context) {
 	var form UserCredentials
 	if err := c.ShouldBindJSON(&form); err != nil {
-		c.JSON(http.StatusBadRequest, h.getformErrors(err))
+		c.JSON(http.StatusBadRequest, getformErrors(err))
 		return
 	}
 
@@ -79,7 +71,8 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		if errors.Is(err, domain.ErrLoginAlreadyExists) {
 			c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
 		} else {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			h.logger.Error(err.Error())
+			c.Status(http.StatusInternalServerError)
 		}
 		return
 	}
@@ -90,7 +83,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 func (h *AuthHandler) login(c *gin.Context) {
 	var form UserCredentials
 	if err := c.ShouldBindJSON(&form); err != nil {
-		c.JSON(http.StatusBadRequest, h.getformErrors(err))
+		c.JSON(http.StatusBadRequest, getformErrors(err))
 		return
 	}
 
@@ -102,7 +95,8 @@ func (h *AuthHandler) login(c *gin.Context) {
 		if errors.Is(err, domain.ErrInvalidCredentials) {
 			c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
 		} else {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			h.logger.Error(err.Error())
+			c.Status(http.StatusInternalServerError)
 		}
 		return
 	}

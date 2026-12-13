@@ -22,7 +22,7 @@ const insertUser = `
 
 const findUser = `
 	SELECT id, password
-	FROM users
+	FROM public.users
 	WHERE login = $1;
 `
 
@@ -41,8 +41,14 @@ const upsertToken = `
 
 const getUserIDByToken = `
 	SELECT user_id
-	FROM user_tokens
+	FROM public.user_tokens
 	WHERE token = $1;
+`
+
+const createZeroBalance = `
+	INSERT INTO public.user_balances
+	(user_id, current, withdrawn)
+	VALUES ($1, $2, $3);
 `
 
 type AuthRepository struct {
@@ -64,6 +70,7 @@ func (r *AuthRepository) RegisterAndAuthenticate(
 		return err
 	}
 
+	// Создание пользователя
 	var userID int
 	err = tx.QueryRowContext(ctx, insertUser, login, password).Scan(&userID)
 	if err != nil {
@@ -74,8 +81,14 @@ func (r *AuthRepository) RegisterAndAuthenticate(
 			return fmt.Errorf("register user: %w", err)
 		}
 	}
-	fmt.Println(userID)
+	// Добавление токена
 	err = tx.QueryRowContext(ctx, upsertToken, userID, token).Scan(&token)
+	if err != nil {
+		tx.Rollback()
+		return err
+	}
+	// Создание нулевого баланса баллов
+	_, err = tx.ExecContext(ctx, createZeroBalance, userID, 0, 0)
 	if err != nil {
 		tx.Rollback()
 		return err
@@ -97,11 +110,12 @@ func (r *AuthRepository) FindByLogin(ctx context.Context, login string) (ports.L
 		&user.ID,
 		&user.HashedPass,
 	)
-	if errors.Is(err, sql.ErrNoRows) {
-		return user, domain.ErrInvalidCredentials
-	}
 	if err != nil {
-		return user, fmt.Errorf("login user: %w", err)
+		if errors.Is(err, sql.ErrNoRows) {
+			return user, domain.ErrInvalidCredentials
+		} else {
+			return user, fmt.Errorf("login user: %w", err)
+		}
 	}
 	return user, nil
 }

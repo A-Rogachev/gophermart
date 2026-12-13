@@ -2,6 +2,7 @@ package handler
 
 import (
 	"context"
+	"errors"
 	"net/http"
 
 	"github.com/A-Rogachev/gophermart/internal/core/domain"
@@ -13,6 +14,7 @@ import (
 type BalanceService interface {
 	GetBalance(context.Context, int) (domain.Balance, error)
 	GetWithdrawals(context.Context, int) ([]domain.Withdrawal, error)
+	ProcessWithdrawal(context.Context, ports.WithdrawalInput) error
 }
 
 type BalanceHandler struct {
@@ -20,10 +22,7 @@ type BalanceHandler struct {
 	balanceService BalanceService
 }
 
-func NewBalanceHandler(
-	logger ports.Logger,
-	balanceService BalanceService,
-) *BalanceHandler {
+func NewBalanceHandler(logger ports.Logger, balanceService BalanceService) *BalanceHandler {
 	return &BalanceHandler{
 		logger:         logger,
 		balanceService: balanceService,
@@ -33,7 +32,7 @@ func NewBalanceHandler(
 func (h *BalanceHandler) RegisterRoutes(rg *gin.RouterGroup) {
 	{
 		rg.GET("/balance", h.getBalance)
-		rg.POST("/balance/withdraw", h.doWithdraw)
+		rg.POST("/balance/withdraw", h.doWithdrawal)
 		rg.GET("/withdrawals", h.withdrawalsInfo)
 
 	}
@@ -42,22 +41,23 @@ func (h *BalanceHandler) RegisterRoutes(rg *gin.RouterGroup) {
 func (h *BalanceHandler) getBalance(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
+		h.logger.Error(domain.ErrGetCtxUserIdentifier.Error())
 		c.AbortWithStatus(http.StatusInternalServerError)
 		return
 	}
 	balance, err := h.balanceService.GetBalance(c.Request.Context(), userID)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		h.logger.Error(err.Error())
+		c.Status(http.StatusInternalServerError)
+		return
 	}
 	c.JSON(http.StatusOK, balance)
 }
 
-func (h *BalanceHandler) doWithdraw(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"action": "debit_funds"})
-}
 func (h *BalanceHandler) withdrawalsInfo(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
+		h.logger.Error(domain.ErrGetCtxUserIdentifier.Error())
 		c.AbortWithStatus(http.StatusInternalServerError)
 		return
 	}
@@ -66,5 +66,45 @@ func (h *BalanceHandler) withdrawalsInfo(c *gin.Context) {
 		logger.Error(err.Error())
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 	}
+	if len(withdrawals) == 0 {
+		c.Status(http.StatusNoContent)
+		return
+	}
 	c.JSON(http.StatusOK, withdrawals)
+}
+
+type WithdrawalForm struct {
+	Order string  `json:"order" binding:"required"`
+	Sum   float64 `json:"sum" binding:"required"`
+}
+
+func (h *BalanceHandler) doWithdrawal(c *gin.Context) {
+	userID, ok := getUserID(c)
+	if !ok {
+		h.logger.Error(domain.ErrGetCtxUserIdentifier.Error())
+		c.AbortWithStatus(http.StatusInternalServerError)
+		return
+	}
+
+	var form WithdrawalForm
+	if err := c.ShouldBindJSON(&form); err != nil {
+		c.JSON(http.StatusBadRequest, getformErrors(err))
+		return
+	}
+
+	newWD := ports.WithdrawalInput{UserID: userID, OrderNumber: form.Order, Sum: form.Sum}
+	err := h.balanceService.ProcessWithdrawal(c.Request.Context(), newWD)
+	if err != nil {
+		if errors.Is(err, domain.ErrInsufficientFunds) {
+			c.Status(http.StatusPaymentRequired)
+			return
+		} else if errors.Is(err, domain.ErrInvalidOrderNumber) {
+			c.JSON(http.StatusUnprocessableEntity, gin.H{"error": err.Error()})
+			return
+		} else {
+			h.logger.Error(err.Error())
+			c.AbortWithStatus(http.StatusInternalServerError)
+		}
+	}
+	c.Status(http.StatusOK)
 }
