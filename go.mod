@@ -1,8 +1,6 @@
 module github.com/A-Rogachev/gophermart
 
-go 1.27
-
-toolchain go1.27.0
+go 1.26
 
 require (
 	github.com/bytedance/gopkg v0.1.3
