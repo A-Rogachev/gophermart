@@ -18,11 +18,11 @@ func NewOrderService(repo ports.OrderRepository) *OrderService {
 func (s *OrderService) CreateOrder(
 	ctx context.Context,
 	number string,
-	userId int,
+	userID int,
 ) error {
-	order, err := domain.NewOrder(number, userId)
+	order, err := domain.NewOrder(number, userID)
 	if err != nil {
-		return domain.InvalidOrderNumber
+		return domain.ErrInvalidOrderNumber
 	}
 	if err = s.repository.SaveOrder(ctx, ports.CreateOrderInput{
 		Number: string(order.Number), UserID: order.UserID,

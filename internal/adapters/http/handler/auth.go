@@ -55,7 +55,7 @@ func (h *AuthHandler) register(c *gin.Context) {
 		ports.RegisterUserInput{Login: form.Login, Pass: form.Password},
 	)
 	if err != nil {
-		if errors.Is(domain.ErrLoginAlreadyExists, err) {
+		if errors.Is(err, domain.ErrLoginAlreadyExists) {
 			c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
 		} else {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -76,7 +76,7 @@ func (h *AuthHandler) login(c *gin.Context) {
 		ports.RegisterUserInput{Login: form.Login, Pass: form.Password},
 	)
 	if err != nil {
-		if errors.Is(domain.InvalidCredentials, err) {
+		if errors.Is(err, domain.ErrInvalidCredentials) {
 			c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
 		} else {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})

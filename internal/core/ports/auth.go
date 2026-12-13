@@ -6,6 +6,6 @@ type RegisterUserInput struct {
 }
 
 type LoginUserOutput struct {
-	Id         int
+	ID         int
 	HashedPass string
 }

@@ -16,14 +16,14 @@ type Order struct {
 	UploadedAt string      `json:"uploaded_at"`
 }
 
-func NewOrder(number string, userId int) (*Order, error) {
+func NewOrder(number string, userID int) (*Order, error) {
 	orderNumber, err := NewOrderNumber(number)
 	if err != nil {
 		return nil, err
 	}
 	return &Order{
 		Number: orderNumber,
-		UserID: userId,
+		UserID: userID,
 		Status: string(OrderStatusNew),
 	}, nil
 }

@@ -33,13 +33,13 @@ func (s *AuthService) Login(ctx context.Context, user ports.RegisterUserInput) (
 	}
 	err = bcrypt.CompareHashAndPassword([]byte(storedUser.HashedPass), []byte(user.Pass))
 	if err != nil {
-		return "", domain.InvalidCredentials
+		return "", domain.ErrInvalidCredentials
 	}
 	newToken, err := s.generateToken()
 	if err != nil {
 		return "", err
 	}
-	if err = s.repository.UpsertToken(ctx, storedUser.Id, newToken); err != nil {
+	if err = s.repository.UpsertToken(ctx, storedUser.ID, newToken); err != nil {
 		return "", err
 	}
 	return newToken, nil

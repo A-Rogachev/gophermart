@@ -82,11 +82,11 @@ func (r *UserRepository) FindByLogin(ctx context.Context, login string) (ports.L
 		findUser,
 		login,
 	).Scan(
-		&user.Id,
+		&user.ID,
 		&user.HashedPass,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
-		return user, domain.InvalidCredentials
+		return user, domain.ErrInvalidCredentials
 	}
 	if err != nil {
 		return user, fmt.Errorf("login user: %w", err)
@@ -103,10 +103,10 @@ func (r *UserRepository) UpsertToken(ctx context.Context, userID int, token stri
 }
 
 func (r *UserRepository) GetUserIDByToken(ctx context.Context, token string) (int, error) {
-	var userId int
-	err := r.conn.QueryRowContext(ctx, getUserIDByToken, token).Scan(&userId)
+	var userID int
+	err := r.conn.QueryRowContext(ctx, getUserIDByToken, token).Scan(&userID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return 0, errors.New("user not found")
 	}
-	return userId, nil
+	return userID, nil
 }
