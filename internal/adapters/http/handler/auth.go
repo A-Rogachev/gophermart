@@ -62,6 +62,18 @@ func (h *AuthHandler) register(c *gin.Context) {
 		}
 		return
 	}
+	token, err := h.authService.Login(
+		c.Request.Context(),
+		ports.RegisterUserInput{Login: form.Login, Pass: form.Password},
+	)
+	cookie := http.Cookie{
+		Name:     "Authorization",
+		Value:    token,
+		MaxAge:   CookieTokenMaxAge,
+		Path:     "/",
+		HttpOnly: true,
+	}
+	c.SetCookieData(&cookie)
 	c.Status(http.StatusOK)
 }
 
