@@ -13,7 +13,14 @@ const insertOrder = `
 	    user_id,
 	    number
 	)
-	VALUES ($1, $2);
+	VALUES ($1, $2)
+	ON CONFLICT (NUMBER) DO NOTHING;
+`
+
+const getUserIDbyOrder = `
+	SELECT user_id
+	FROM public.orders
+	WHERE number = $1;
 `
 
 const getOrders = `
@@ -32,11 +39,27 @@ func NewOrderRepository(conn *sql.DB) *OrderRepository {
 }
 
 func (r *OrderRepository) SaveOrder(ctx context.Context, order ports.CreateOrderInput) error {
-	_, err := r.conn.ExecContext(ctx, insertOrder, order.UserID, order.Number)
+	result, err := r.conn.ExecContext(ctx, insertOrder, order.UserID, order.Number)
 	if err != nil {
 		return err
 	}
-	return nil
+	affected, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if affected > 0 { // Заказ был успешно размещен
+		return nil
+	}
+	var orderUserID int
+	err = r.conn.QueryRowContext(ctx, getUserIDbyOrder, order.Number).Scan(&orderUserID)
+	if err != nil {
+		return err
+	}
+	if orderUserID == order.UserID {
+		return domain.ErrSameUserOrder
+	} else {
+		return domain.ErrOtherUserOrder
+	}
 }
 
 func (r *OrderRepository) GetOrdersByUserID(

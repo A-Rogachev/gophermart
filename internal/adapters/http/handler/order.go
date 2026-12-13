@@ -2,6 +2,7 @@ package handler
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -33,30 +34,43 @@ func NewOrderHandler(
 
 func (h *OrderHandler) RegisterRoutes(rg *gin.RouterGroup) {
 	{
-		rg.POST("orders", h.loadOrder)
+		rg.POST("orders", h.loadOrderNumber)
 		rg.GET("orders", h.getOrders)
 	}
 }
 
-func (h *OrderHandler) loadOrder(c *gin.Context) {
-
-	var bodyBytes []byte
-	if c.Request.Body != nil {
-		bodyBytes, _ = io.ReadAll(c.Request.Body)
-	}
-
+func (h *OrderHandler) loadOrderNumber(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
+		h.logger.Error(domain.ErrGetCtxUserIdentifier.Error())
 		c.AbortWithStatus(http.StatusInternalServerError)
 		return
 	}
-	// проверить разные типы ошибок
-	err := h.orderService.CreateOrder(c.Request.Context(), string(bodyBytes), userID)
+
+	var bodyBytes []byte
+
+	bodyBytes, err := io.ReadAll(c.Request.Body)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": InvalidRequestBodyMsg})
 		return
 	}
-	c.Status(http.StatusAccepted)
+
+	err = h.orderService.CreateOrder(c.Request.Context(), string(bodyBytes), userID)
+	if err == nil {
+		c.Status(http.StatusAccepted)
+		return
+	}
+
+	if errors.Is(err, domain.ErrInvalidOrderNumber) {
+		c.AbortWithStatus(http.StatusUnprocessableEntity)
+	} else if errors.Is(err, domain.ErrSameUserOrder) {
+		c.Status(http.StatusOK)
+	} else if errors.Is(err, domain.ErrOtherUserOrder) {
+		c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
+	} else {
+		c.AbortWithStatus(http.StatusInternalServerError)
+	}
+
 }
 
 func (h *OrderHandler) getOrders(c *gin.Context) {
