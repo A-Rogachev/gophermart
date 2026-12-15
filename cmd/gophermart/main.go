@@ -4,8 +4,9 @@ import (
 	"fmt"
 	"log"
 
-	http "github.com/A-Rogachev/gophermart/internal/adapters/http"
 	"github.com/A-Rogachev/gophermart/internal/adapters/http/handler"
+	mw "github.com/A-Rogachev/gophermart/internal/adapters/http/middleware"
+
 	"github.com/A-Rogachev/gophermart/internal/adapters/logger"
 	db "github.com/A-Rogachev/gophermart/internal/adapters/repository/postgres"
 	services "github.com/A-Rogachev/gophermart/internal/core/services"
@@ -32,13 +33,13 @@ func main() {
 	authRepo := db.NewAuthRepository(conn)
 
 	r := gin.New()
-	r.Use(http.LogMiddleware(appLogger))
+	r.Use(mw.LoggingMiddleware(appLogger))
 	r.Use(gin.Recovery())
 
 	rg := r.Group("/api/user")
 
 	publicAPI, protectedAPI := rg.Group("/"), rg.Group("/")
-	protectedAPI.Use(http.AuthMiddleware(authRepo))
+	protectedAPI.Use(mw.AuthMiddleware(authRepo))
 
 	// Создание хендлеров для обработки запросов
 	authHandler := handler.NewAuthHandler(
