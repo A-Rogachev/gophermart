@@ -3,7 +3,6 @@ package handler
 import (
 	"context"
 	"errors"
-	"fmt"
 	"io"
 	"net/http"
 
@@ -76,13 +75,19 @@ func (h *OrderHandler) loadOrderNumber(c *gin.Context) {
 func (h *OrderHandler) getOrders(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
+		h.logger.Error(domain.ErrGetCtxUserIdentifier.Error())
 		c.AbortWithStatus(http.StatusInternalServerError)
 		return
 	}
-	userOrders, err := h.orderService.GetUserOrders(c.Request.Context(), userID)
+	orders, err := h.orderService.GetUserOrders(c.Request.Context(), userID)
 	if err != nil {
-		fmt.Println(err)
+		h.logger.Error(err.Error())
+		c.AbortWithStatus(http.StatusInternalServerError)
+		return
 	}
-	// проверить на различные типы ошибок
-	c.JSON(http.StatusOK, userOrders)
+	if orders == nil {
+		c.Status(http.StatusNoContent)
+		return
+	}
+	c.JSON(http.StatusOK, orders)
 }
