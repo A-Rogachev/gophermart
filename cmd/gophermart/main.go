@@ -1,8 +1,11 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"log"
+	"net/http"
+	"time"
 
 	"github.com/A-Rogachev/gophermart/internal/adapters/http/handler"
 	mw "github.com/A-Rogachev/gophermart/internal/adapters/http/middleware"
@@ -31,6 +34,9 @@ func main() {
 	}
 
 	authRepo := db.NewAuthRepository(conn)
+	orderRepo := db.NewOrderRepository(conn)
+	balanceRepo := db.NewBalanceRepository(conn)
+	accrualRepo := db.NewAccrualRepository(conn)
 
 	r := gin.New()
 	r.Use(mw.GzipMiddleware(appLogger))
@@ -47,19 +53,29 @@ func main() {
 		appLogger,
 		services.NewAuthService(authRepo),
 	)
-	orderHandler := handler.NewOrderHandler(
-		appLogger,
-		services.NewOrderService(db.NewOrderRepository(conn)),
-	)
 	balanceHandler := handler.NewBalanceHandler(
 		appLogger,
-		services.NewBalanceService(db.NewBalanceRepository(conn)),
+		services.NewBalanceService(balanceRepo),
+	)
+	orderHandler := handler.NewOrderHandler(
+		appLogger,
+		services.NewOrderService(orderRepo),
 	)
 
 	// Регистрация маршрутов приложения
 	authHandler.RegisterRoutes(publicAPI)
-	orderHandler.RegisterRoutes(protectedAPI)
 	balanceHandler.RegisterRoutes(protectedAPI)
+	orderHandler.RegisterRoutes(protectedAPI)
+
+	// Клиент для обновления бонусного баланса пользователей
+	accrualClient := services.NewAccrualClient(
+		cfg.AccrualSysCfg.Address,
+		accrualRepo,
+		&http.Client{Timeout: time.Duration(20 * time.Second)},
+		appLogger,
+	)
+	go accrualClient.CheckAccrual(context.Background())
+	defer accrualClient.Close()
 
 	if err := endless.ListenAndServe(cfg.ServerAddress, r); err != nil {
 		appLogger.Error(err.Error())

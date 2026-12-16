@@ -6,7 +6,7 @@ help:   ## - Выводит список команд
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
 
 start:  ## Запуск сервера
-	go run ./cmd/gophermart/ -r /accrual/ -d postgres://postgres:password@127.0.0.1:5434/gophermart?sslmode=disable
+	go run ./cmd/gophermart/ -r http://127.0.0.1:8090/api/orders -d postgres://postgres:password@127.0.0.1:5434/gophermart?sslmode=disable
 
 db:	## Старт контейнера с БД
 	sudo docker compose up -d

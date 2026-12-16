@@ -12,7 +12,9 @@ type OrderService struct {
 }
 
 func NewOrderService(repo ports.OrderRepository) *OrderService {
-	return &OrderService{repository: repo}
+	return &OrderService{
+		repository: repo,
+	}
 }
 
 func (s *OrderService) CreateOrder(ctx context.Context, number string, userID int) error {

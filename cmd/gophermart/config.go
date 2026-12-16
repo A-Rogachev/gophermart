@@ -37,7 +37,7 @@ func LoadConfig() (ServerConfig, error) {
 	flag.StringVar(&cfg.DBconfig.DSN, "d", "", "database connection settings")
 	flag.StringVar(&cfg.DBconfig.DriverName, "dn", DefaultDBDriverName, "driver name")
 
-	flag.StringVar(&cfg.AccrualSysCfg.Address, "r", "", "accrual system address")
+	flag.StringVar(&cfg.AccrualSysCfg.Address, "r", ":8090/api/orders", "accrual system address")
 
 	flag.Parse()
 
