@@ -46,3 +46,7 @@ test: ## Запуск тестов
 build:  ## Компиляция сервера
 	go build -o ./cmd/gophermart ./cmd/gophermart/
 # DATABASE_DSN=postgres://postgres:password@127.0.0.1:5434/gophermart?sslmode=disable
+
+accrual: ## запуск программы для начисления баллов
+
+	./cmd/accrual/accrual_linux_amd64 -d=postgres://postgres:password@127.0.0.1:5434/gophermart?sslmode=disable -a=:8090
