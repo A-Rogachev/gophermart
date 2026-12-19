@@ -5,6 +5,9 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"github.com/A-Rogachev/gophermart/internal/adapters/http/handler"
@@ -33,15 +36,15 @@ func main() {
 		log.Fatalf("Migration failed: %v", err)
 	}
 
-	authRepo := db.NewAuthRepository(conn)
-	orderRepo := db.NewOrderRepository(conn)
-	balanceRepo := db.NewBalanceRepository(conn)
-	accrualRepo := db.NewAccrualRepository(conn)
+	authRepo := db.NewAuthRepository(conn, appLogger)
+	orderRepo := db.NewOrderRepository(conn, appLogger)
+	balanceRepo := db.NewBalanceRepository(conn, appLogger)
+	accrualRepo := db.NewAccrualRepository(conn, appLogger)
 
 	r := gin.New()
-	r.Use(mw.GzipMiddleware(appLogger))
-	r.Use(mw.LoggingMiddleware(appLogger))
 	r.Use(gin.Recovery())
+	r.Use(mw.LoggingMiddleware(appLogger))
+	r.Use(mw.GzipMiddleware(appLogger))
 
 	rg := r.Group("/api/user")
 
@@ -67,15 +70,19 @@ func main() {
 	balanceHandler.RegisterRoutes(protectedAPI)
 	orderHandler.RegisterRoutes(protectedAPI)
 
-	// Клиент для обновления бонусного баланса пользователей
+	// Клиент для обновления бонусного баланса пользователей - - - //
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
 	accrualClient := services.NewAccrualClient(
 		cfg.AccrualSysCfg.Address,
 		accrualRepo,
-		&http.Client{Timeout: time.Duration(20 * time.Second)},
+		&http.Client{Timeout: time.Duration(10 * time.Second)},
 		appLogger,
 	)
-	go accrualClient.CheckAccrual(context.Background())
-	defer accrualClient.Close()
+	go accrualClient.Run(ctx)
+	defer accrualClient.Stop()
+	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - //
 
 	if err := endless.ListenAndServe(cfg.ServerAddress, r); err != nil {
 		appLogger.Error(err.Error())

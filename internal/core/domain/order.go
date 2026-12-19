@@ -14,6 +14,7 @@ type Order struct {
 	UserID     int         `json:"user_id"`
 	Status     string      `json:"status"`
 	UploadedAt string      `json:"uploaded_at"`
+	Accrual    float64     `json:"accrual"`
 }
 
 func NewOrder(number string, userID int) (*Order, error) {

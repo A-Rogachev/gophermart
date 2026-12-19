@@ -7,15 +7,12 @@ import (
 	"fmt"
 
 	"github.com/A-Rogachev/gophermart/internal/core/domain"
+	"github.com/A-Rogachev/gophermart/internal/core/ports"
 )
-
-type AccrualRepository struct {
-	conn *sql.DB
-}
 
 const getNewOrders = `
 	UPDATE public.orders
-	SET at_work_until = CURRENT_TIMESTAMP + INTERVAL '300 seconds'
+	SET at_work_until = CURRENT_TIMESTAMP + INTERVAL '30 seconds'
 	WHERE status IN ('NEW', 'PROCESSING')
 	AND (at_work_until IS NULL OR at_work_until < CURRENT_TIMESTAMP)
 	RETURNING number;
@@ -24,8 +21,16 @@ const getNewOrders = `
 const updateOrderProcessed = `
 	UPDATE public.orders
 	SET
-	    status = $1,
-	    accrual = $2
+	    status = $1::varchar,
+		accrual = CASE
+	        WHEN $1::varchar = 'PROCESSED' THEN $2
+	        ELSE accrual
+	    END,
+	    at_work_until = CASE
+	        WHEN $1::varchar IN ('NEW', 'PROCESSING')
+	            THEN CURRENT_TIMESTAMP + INTERVAL '5 seconds'
+	        ELSE NULL
+	    END
 	WHERE number = $3 AND status NOT IN ('PROCESSED', 'INVALID')
 	RETURNING user_id;
 `
@@ -36,8 +41,13 @@ const updateUserBalance = `
 	WHERE user_id = $2;
 `
 
-func NewAccrualRepository(conn *sql.DB) *AccrualRepository {
-	return &AccrualRepository{conn: conn}
+type AccrualRepository struct {
+	conn   *sql.DB
+	logger ports.Logger
+}
+
+func NewAccrualRepository(conn *sql.DB, logger ports.Logger) *AccrualRepository {
+	return &AccrualRepository{conn: conn, logger: logger}
 }
 
 func (r *AccrualRepository) GetNewOrders(ctx context.Context) ([]string, error) {
@@ -47,14 +57,18 @@ func (r *AccrualRepository) GetNewOrders(ctx context.Context) ([]string, error) 
 	}
 	defer rows.Close()
 
-	var numbers []string
+	numbers := make([]string, 0)
 	for rows.Next() {
 		var orderNumber string
 
 		if err := rows.Scan(&orderNumber); err != nil {
-			continue // Пропущенный заказ будет снова проверен после интервала
+			r.logger.Error(fmt.Errorf("order was skipped: %w", err).Error())
+			continue // Пропущенный заказ будет снова проверен после истечения at_work_until
 		}
 		numbers = append(numbers, orderNumber)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
 	}
 	return numbers, nil
 }
@@ -65,6 +79,7 @@ func (r *AccrualRepository) UpdateAccrual(
 ) error {
 	tx, err := r.conn.BeginTx(ctx, nil)
 	if err != nil {
+		r.logger.Error(err.Error())
 		return err
 	}
 	defer tx.Rollback()
@@ -84,6 +99,7 @@ func (r *AccrualRepository) UpdateAccrual(
 	}
 
 	if err != nil {
+		r.logger.Error(err.Error())
 		return fmt.Errorf("update order: %w", err)
 	}
 
@@ -94,11 +110,13 @@ func (r *AccrualRepository) UpdateAccrual(
 		userID,
 	)
 	if err != nil {
+		r.logger.Error(err.Error())
 		return fmt.Errorf("update balance: %w", err)
 	}
 
 	affected, err := result.RowsAffected()
 	if err != nil {
+		r.logger.Error(err.Error())
 		return err
 	}
 

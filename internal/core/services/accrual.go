@@ -16,7 +16,7 @@ import (
 
 const (
 	RegisterOrderBufferSize int           = 100
-	UpdatersPoolSize                      = 5
+	UpdatersPoolSize                      = 3
 	RegistrationInterval    time.Duration = 5 * time.Second
 	CheckingInterval        time.Duration = 20 * time.Second
 	MaxGetStatusAttempts    int           = 3
@@ -51,67 +51,91 @@ func NewAccrualClient(
 	httpClient *http.Client,
 	logger ports.Logger,
 ) *AccrualClient {
-	client := &AccrualClient{
+	return &AccrualClient{
 		sender:     httpClient,
-		address:    accrualURI,
+		address:    accrualURI + "/api/orders/",
 		orderCh:    make(chan string, RegisterOrderBufferSize),
 		repository: repository,
 		logger:     logger,
 	}
+}
 
+func (a *AccrualClient) Stop() {
+	close(a.orderCh)
+}
+
+func (a *AccrualClient) Run(ctx context.Context) {
+	go a.CheckAccrual(ctx)
+	go a.DoUpdates(ctx)
+}
+
+func (a *AccrualClient) DoUpdates(ctx context.Context) {
 	var updaters sync.WaitGroup
 	for i := range UpdatersPoolSize {
-		workerID := i
 		updaters.Add(1)
 		go func() {
 			defer updaters.Done()
-			client.updateAccrual(context.Background(), client.orderCh, workerID)
+			a.updateAccrual(ctx, a.orderCh, i)
 		}()
 	}
 	go func() {
 		updaters.Wait()
 	}()
-	return client
 }
 
 func (a *AccrualClient) updateAccrual(ctx context.Context, ch chan string, workerID int) {
 	for {
 		select {
-		case orderNumber := <-ch:
+		case orderNumber, ok := <-ch:
+			if !ok {
+				return
+			}
 			accrualStatus, err := a.GetAccrualStatus(ctx, orderNumber)
 			if err != nil {
 				if errors.Is(err, domain.ErrOrderNotRegisteredYet) {
 					a.logger.Error(err.Error())
 				}
-			}
-			err = a.repository.UpdateAccrual(ctx, accrualStatus)
-			if err != nil {
-				a.logger.Error(err.Error())
+			} else {
+				err = a.repository.UpdateAccrual(ctx, accrualStatus)
+				if err != nil {
+					a.logger.Error(err.Error())
+				}
 			}
 		case <-ctx.Done():
-			a.logger.Info(fmt.Sprintf("worker %d finished", workerID))
+			a.logger.Info(fmt.Sprintf("accrual checker -> worker %d finished", workerID))
 			return
 		}
 	}
 }
 
 func (a *AccrualClient) CheckAccrual(ctx context.Context) {
+	ticker := time.NewTicker(RegistrationInterval)
+	defer ticker.Stop()
+
 	for {
 		newOrders, err := a.repository.GetNewOrders(ctx)
 		if err != nil {
+			if errors.Is(err, context.Canceled) {
+				return
+			}
 			a.logger.Error(err.Error())
-		}
-
-		for _, order := range newOrders {
-			a.orderCh <- order
+		} else {
+			for _, order := range newOrders {
+				select {
+				case a.orderCh <- order:
+				case <-ctx.Done():
+					a.logger.Info("accrual checker -> finishing sending orders")
+					return
+				}
+			}
 		}
 
 		select {
 		case <-ctx.Done():
-			a.logger.Info("finishing registration")
+			a.logger.Info("accrual checker -> finishing checking orders")
 			return
-		case <-time.After(RegistrationInterval):
-			a.logger.Info("waiting for orders")
+		case <-ticker.C:
+			a.logger.Info("waiting for orders to process")
 		}
 	}
 }
@@ -121,7 +145,7 @@ func (a *AccrualClient) GetAccrualStatus(
 	orderNumber string,
 ) (domain.AccrualUpdate, error) {
 	var accrualStatus domain.AccrualUpdate
-	URI := a.address + "/" + orderNumber
+	URI := a.address + orderNumber
 	var resp *http.Response
 	var err error
 
@@ -137,21 +161,24 @@ func (a *AccrualClient) GetAccrualStatus(
 			break
 		}
 	}
+	defer resp.Body.Close()
 
 	switch resp.StatusCode {
-	case http.StatusNoContent | http.StatusInternalServerError:
+	case http.StatusNoContent, http.StatusInternalServerError:
 		return accrualStatus, domain.ErrOrderNotRegisteredYet
 	case http.StatusOK:
 		body, err := io.ReadAll(resp.Body)
 		if err != nil {
 			a.logger.Error(err.Error())
+			return accrualStatus, err
 		}
-		defer resp.Body.Close()
-
 		err = json.Unmarshal(body, &accrualStatus)
 		if err != nil {
 			a.logger.Error(err.Error())
 			return accrualStatus, domain.ErrIncorrectAccrualResponse
+		}
+		if accrualStatus.Status == "REGISTERED" {
+			accrualStatus.Status = string(domain.OrderStatusNew)
 		}
 		return accrualStatus, nil
 	default:
@@ -159,26 +186,3 @@ func (a *AccrualClient) GetAccrualStatus(
 	}
 
 }
-
-func (a *AccrualClient) Close() {
-	close(a.orderCh)
-}
-
-// если 200 - взять статус и accrual, обновить статус и баланс (передать в канал)
-// REGISTERED - обновить статус?, INVALID - обновить статус и null баланс
-// PROCESSING проверить позже
-//
-
-// REGISTERED — заказ зарегистрирован, но вознаграждение не рассчитано;
-// INVALID — заказ не принят к расчёту, и вознаграждение не будет начислено;
-// PROCESSING — расчёт начисления в процессе;
-// PROCESSED — расчёт начисления окончен;
-
-// 429 — превышено количество запросов к сервису. - установить таймаут для всех запросов
-// Формат ответа:
-
-// 429 Too Many Requests HTTP/1.1
-// Content-Type: text/plain
-// Retry-After: 60
-
-// No more than N requests per minute allowed

@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"github.com/A-Rogachev/gophermart/internal/core/domain"
+	"github.com/A-Rogachev/gophermart/internal/core/ports"
 )
 
 const getUserBalance = `
@@ -23,30 +24,26 @@ const getUserWithdrawals = `
 `
 
 const withdrawBalanceQuery = `
-UPDATE public.user_balances
-SET
-    current = current - $2,
-    withdrawn = withdrawn + $2
-WHERE user_id = $1
-  AND current >= $2
+	UPDATE public.user_balances
+	SET
+	    current = current - $2,
+	    withdrawn = withdrawn + $2
+	WHERE user_id = $1
+	  AND current >= $2
 `
 
-const createWithdrawalQuery = `
-INSERT INTO public.withdrawals (
-    user_id,
-    order_number,
-    amount,
-    processed_at
-)
-VALUES ($1, $2, $3, CURRENT_TIMESTAMP)
+const insertWithdrawalQuery = `
+	INSERT INTO public.withdrawals (user_id, "order", "sum", processed_at)
+	VALUES ($1, $2, $3, CURRENT_TIMESTAMP);
 `
 
 type BalanceRepository struct {
-	conn *sql.DB
+	conn   *sql.DB
+	logger ports.Logger
 }
 
-func NewBalanceRepository(conn *sql.DB) *BalanceRepository {
-	return &BalanceRepository{conn: conn}
+func NewBalanceRepository(conn *sql.DB, logger ports.Logger) *BalanceRepository {
+	return &BalanceRepository{conn: conn, logger: logger}
 }
 
 func (r *BalanceRepository) GetUserBalance(
@@ -105,22 +102,43 @@ func (r *BalanceRepository) ProcessWithdrawal(
 	orderNumber string,
 	amount float64,
 ) error {
-	result, err := r.conn.ExecContext(
+	tx, err := r.conn.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin withdrawal: %w", err)
+	}
+	defer tx.Rollback()
+
+	result, err := tx.ExecContext(
 		ctx,
 		withdrawBalanceQuery,
 		userID,
 		amount,
 	)
 	if err != nil {
-		return err
+		return fmt.Errorf("withdraw balance: %w", err)
 	}
 
 	affected, err := result.RowsAffected()
 	if err != nil {
-		return err
+		return fmt.Errorf("withdraw rows affected: %w", err)
 	}
 	if affected == 0 {
 		return domain.ErrInsufficientFunds
+	}
+
+	_, err = tx.ExecContext(
+		ctx,
+		insertWithdrawalQuery,
+		userID,
+		orderNumber,
+		amount,
+	)
+	if err != nil {
+		return fmt.Errorf("insert withdrawal: %w", err)
+	}
+
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit withdrawal: %w", err)
 	}
 	return nil
 }
