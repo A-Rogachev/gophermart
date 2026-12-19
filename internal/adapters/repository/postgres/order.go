@@ -24,7 +24,7 @@ const getUserIDbyOrder = `
 `
 
 const getOrders = `
-	SELECT user_id, number, status, uploaded_at
+	SELECT user_id, number, status, accrual, uploaded_at
 	FROM public.orders
 	WHERE user_id = $1
 	ORDER BY uploaded_at DESC;
@@ -77,14 +77,19 @@ func (r *OrderRepository) GetOrdersByUserID(
 
 	for rows.Next() {
 		var order domain.Order
+		var accrual *float64
 
 		if err := rows.Scan(
 			&order.UserID,
 			&order.Number,
 			&order.Status,
+			&accrual,
 			&order.UploadedAt,
 		); err != nil {
 			return nil, err
+		}
+		if accrual != nil {
+			order.Accrual = *accrual
 		}
 
 		orders = append(orders, order)
