@@ -51,11 +51,15 @@ func (r *BalanceRepository) GetUserBalance(
 	userID int,
 ) (domain.Balance, error) {
 	var balance domain.Balance
+	var (
+		current    int
+		withdrawal int
+	)
 	err := r.conn.QueryRowContext(
 		ctx,
 		getUserBalance,
 		userID,
-	).Scan(&balance.Current, &balance.Withdrawn)
+	).Scan(&current, &withdrawal)
 
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -63,6 +67,8 @@ func (r *BalanceRepository) GetUserBalance(
 		}
 		return balance, fmt.Errorf("get user -%d- balance: %w", userID, err)
 	}
+	balance.Current = float64(current) / 100
+	balance.Withdrawn = float64(withdrawal) / 100
 	return balance, nil
 }
 
@@ -79,15 +85,17 @@ func (r *BalanceRepository) GetUserWithdrawals(
 	var ws []domain.Withdrawal
 	for rows.Next() {
 		var wd domain.Withdrawal
+		var withDrawal int
 		if err := rows.Scan(
 			&wd.ID,
 			&wd.UserID,
 			&wd.Order,
-			&wd.Sum,
+			&withDrawal,
 			&wd.ProcessedAt,
 		); err != nil {
 			return nil, fmt.Errorf("user -%d- withdraw -%d-: %w", wd.ID, userID, err)
 		}
+		wd.Sum = float64(withDrawal) / 100
 		ws = append(ws, wd)
 	}
 	if err := rows.Err(); err != nil {
@@ -112,7 +120,7 @@ func (r *BalanceRepository) ProcessWithdrawal(
 		ctx,
 		withdrawBalanceQuery,
 		userID,
-		amount,
+		amount*100,
 	)
 	if err != nil {
 		return fmt.Errorf("withdraw balance: %w", err)
@@ -131,7 +139,7 @@ func (r *BalanceRepository) ProcessWithdrawal(
 		insertWithdrawalQuery,
 		userID,
 		orderNumber,
-		amount,
+		amount*100,
 	)
 	if err != nil {
 		return fmt.Errorf("insert withdrawal: %w", err)

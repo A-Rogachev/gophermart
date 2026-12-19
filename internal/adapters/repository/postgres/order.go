@@ -89,7 +89,7 @@ func (r *OrderRepository) GetOrdersByUserID(
 			return nil, err
 		}
 		if accrual != nil {
-			order.Accrual = *accrual
+			order.Accrual = *accrual / 100
 		}
 
 		orders = append(orders, order)

@@ -90,7 +90,7 @@ func (r *AccrualRepository) UpdateAccrual(
 		ctx,
 		updateOrderProcessed,
 		accrualUpdate.Status,
-		accrualUpdate.Accrual,
+		accrualUpdate.Accrual*100,
 		accrualUpdate.Order,
 	).Scan(&userID)
 
@@ -106,7 +106,7 @@ func (r *AccrualRepository) UpdateAccrual(
 	result, err := tx.ExecContext(
 		ctx,
 		updateUserBalance,
-		accrualUpdate.Accrual,
+		accrualUpdate.Accrual*100,
 		userID,
 	)
 	if err != nil {
