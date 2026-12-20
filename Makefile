@@ -50,3 +50,9 @@ build:  ## Компиляция сервера
 accrual: ## запуск программы для начисления баллов
 
 	./cmd/accrual/accrual_linux_amd64 -d=postgres://postgres:password@127.0.0.1:5434/gophermart?sslmode=disable -a=:8090
+
+coverage:  ## Проверка покрытия тестами
+	go test ./... -coverpkg=./... -coverprofile=coverage.out
+
+coverage_f: ## Более полная информация о покрытии тестами
+	go tool cover -func=coverage.out

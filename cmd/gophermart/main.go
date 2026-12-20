@@ -11,11 +11,11 @@ import (
 	"time"
 
 	"github.com/A-Rogachev/gophermart/internal/adapters/http/handler"
-	mw "github.com/A-Rogachev/gophermart/internal/adapters/http/middleware"
+	"github.com/A-Rogachev/gophermart/internal/adapters/http/middleware"
 
 	"github.com/A-Rogachev/gophermart/internal/adapters/logger"
 	db "github.com/A-Rogachev/gophermart/internal/adapters/repository/postgres"
-	services "github.com/A-Rogachev/gophermart/internal/core/services"
+	"github.com/A-Rogachev/gophermart/internal/core/services"
 	"github.com/fvbock/endless"
 	"github.com/gin-gonic/gin"
 )
@@ -40,17 +40,17 @@ func main() {
 	orderRepo := db.NewOrderRepository(conn, appLogger)
 	balanceRepo := db.NewBalanceRepository(conn, appLogger)
 	accrualRepo := db.NewAccrualRepository(conn, appLogger)
-
-	r := gin.New()
 	gin.SetMode(gin.ReleaseMode)
+	r := gin.New()
+
 	r.Use(gin.Recovery())
-	r.Use(mw.LoggingMiddleware(appLogger))
-	r.Use(mw.GzipMiddleware(appLogger))
+	r.Use(middleware.LoggingMiddleware(appLogger))
+	r.Use(middleware.GzipMiddleware(appLogger))
 
 	rg := r.Group("/api/user")
 
 	publicAPI, protectedAPI := rg.Group("/"), rg.Group("/")
-	protectedAPI.Use(mw.AuthMiddleware(authRepo))
+	protectedAPI.Use(middleware.AuthMiddleware(authRepo))
 
 	// Создание хендлеров для обработки запросов
 	authHandler := handler.NewAuthHandler(

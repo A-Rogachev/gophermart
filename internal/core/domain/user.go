@@ -9,7 +9,3 @@ type User struct {
 	Login    string `json:"login"`
 	Password string `json:"password"`
 }
-
-func (u *User) Validate() error {
-	return nil
-}
