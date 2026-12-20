@@ -116,6 +116,7 @@ func (r *BalanceRepository) ProcessWithdrawal(
 	}
 	defer tx.Rollback()
 
+	fmt.Println(amount, "===========================")
 	result, err := tx.ExecContext(
 		ctx,
 		withdrawBalanceQuery,

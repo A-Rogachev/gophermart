@@ -37,12 +37,19 @@ type AccrualRepository interface {
 	UpdateAccrual(context.Context, domain.AccrualUpdate) error
 }
 
+type AccrualRateLimiter interface {
+	ParseRetryAfter(string) time.Duration
+	Pause(time.Duration)
+	Wait(context.Context) error
+}
+
 type AccrualClient struct {
 	sender     *http.Client
 	address    string
 	orderCh    chan string
 	repository AccrualRepository
 	logger     ports.Logger
+	limiter    AccrualRateLimiter
 }
 
 func NewAccrualClient(
@@ -57,6 +64,7 @@ func NewAccrualClient(
 		orderCh:    make(chan string, RegisterOrderBufferSize),
 		repository: repository,
 		logger:     logger,
+		limiter:    NewRateLimiter(),
 	}
 }
 
@@ -150,6 +158,9 @@ func (a *AccrualClient) GetAccrualStatus(
 	var err error
 
 	for i := range MaxGetStatusAttempts {
+		if err := a.limiter.Wait(ctx); err != nil {
+			return accrualStatus, err
+		}
 		resp, err = a.sender.Get(URI)
 		if err != nil {
 			if i == MaxGetStatusAttempts-1 {
@@ -166,6 +177,10 @@ func (a *AccrualClient) GetAccrualStatus(
 	switch resp.StatusCode {
 	case http.StatusNoContent, http.StatusInternalServerError:
 		return accrualStatus, domain.ErrOrderNotRegisteredYet
+	case http.StatusTooManyRequests:
+		retryAfter := a.limiter.ParseRetryAfter(resp.Header.Get("Retry-After"))
+		a.limiter.Pause(retryAfter)
+		return accrualStatus, fmt.Errorf("accrual rate limit: retry after %s", retryAfter)
 	case http.StatusOK:
 		body, err := io.ReadAll(resp.Body)
 		if err != nil {
