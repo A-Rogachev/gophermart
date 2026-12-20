@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"math"
 
 	"github.com/A-Rogachev/gophermart/internal/core/domain"
 	"github.com/A-Rogachev/gophermart/internal/core/ports"
@@ -90,7 +91,7 @@ func (r *AccrualRepository) UpdateAccrual(
 		ctx,
 		updateOrderProcessed,
 		accrualUpdate.Status,
-		accrualUpdate.Accrual*100,
+		int64(math.Round(accrualUpdate.Accrual*100)),
 		accrualUpdate.Order,
 	).Scan(&userID)
 

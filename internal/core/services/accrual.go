@@ -143,7 +143,7 @@ func (a *AccrualClient) CheckAccrual(ctx context.Context) {
 			a.logger.Info("accrual checker -> finishing checking orders")
 			return
 		case <-ticker.C:
-			a.logger.Info("waiting for orders to process")
+			a.logger.Debug("waiting for orders to process")
 		}
 	}
 }

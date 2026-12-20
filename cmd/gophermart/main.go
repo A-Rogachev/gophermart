@@ -42,6 +42,7 @@ func main() {
 	accrualRepo := db.NewAccrualRepository(conn, appLogger)
 
 	r := gin.New()
+	gin.SetMode(gin.ReleaseMode)
 	r.Use(gin.Recovery())
 	r.Use(mw.LoggingMiddleware(appLogger))
 	r.Use(mw.GzipMiddleware(appLogger))

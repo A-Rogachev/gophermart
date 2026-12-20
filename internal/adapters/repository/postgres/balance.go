@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"math"
 
 	"github.com/A-Rogachev/gophermart/internal/core/domain"
 	"github.com/A-Rogachev/gophermart/internal/core/ports"
@@ -121,7 +122,7 @@ func (r *BalanceRepository) ProcessWithdrawal(
 		ctx,
 		withdrawBalanceQuery,
 		userID,
-		amount*100,
+		int64(math.Round(amount*100)),
 	)
 	if err != nil {
 		return fmt.Errorf("withdraw balance: %w", err)
