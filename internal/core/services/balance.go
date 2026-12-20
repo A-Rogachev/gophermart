@@ -16,7 +16,6 @@ func NewBalanceService(repo ports.BalanceRepository) *BalanceService {
 }
 
 func (s *BalanceService) GetBalance(ctx context.Context, userID int) (domain.Balance, error) {
-	// TODO: баланс баллов должен обновляться в фоновой горутине
 	return s.repository.GetUserBalance(ctx, userID)
 }
 

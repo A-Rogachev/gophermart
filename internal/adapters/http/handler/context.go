@@ -1,8 +1,10 @@
 package handler
 
-import "github.com/gin-gonic/gin"
+type HandlerContext interface {
+	Get(any) (any, bool)
+}
 
-func getUserID(c *gin.Context) (int, bool) {
+func getUserID(c HandlerContext) (int, bool) {
 	value, exists := c.Get("user_id")
 	if !exists {
 		return 0, false

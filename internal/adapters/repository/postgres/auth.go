@@ -133,7 +133,7 @@ func (r *AuthRepository) GetUserIDByToken(ctx context.Context, token string) (in
 	var userID int
 	err := r.conn.QueryRowContext(ctx, getUserIDByToken, token).Scan(&userID)
 	if errors.Is(err, sql.ErrNoRows) {
-		return 0, errors.New("user not found")
+		return userID, errors.New("user not found")
 	}
 	return userID, nil
 }

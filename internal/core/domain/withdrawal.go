@@ -11,6 +11,9 @@ type Withdrawal struct {
 }
 
 func NewWithdrawal(userID int, order string, sum float64) (*Withdrawal, error) {
+	if userID <= 0 {
+		return nil, ErrInvalidUserIdentifier
+	}
 	orderNumber, err := NewOrderNumber(order)
 	if err != nil {
 		return nil, err

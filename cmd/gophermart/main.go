@@ -40,9 +40,9 @@ func main() {
 	orderRepo := db.NewOrderRepository(conn, appLogger)
 	balanceRepo := db.NewBalanceRepository(conn, appLogger)
 	accrualRepo := db.NewAccrualRepository(conn, appLogger)
+
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
-
 	r.Use(gin.Recovery())
 	r.Use(middleware.LoggingMiddleware(appLogger))
 	r.Use(middleware.GzipMiddleware(appLogger))

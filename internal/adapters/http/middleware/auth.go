@@ -18,6 +18,7 @@ func AuthMiddleware(auth AuthService) gin.HandlerFunc {
 			c.AbortWithStatus(http.StatusUnauthorized)
 			return
 		}
+
 		userID, err := auth.GetUserIDByToken(c.Request.Context(), token)
 		if err != nil {
 			c.AbortWithStatus(http.StatusUnauthorized)

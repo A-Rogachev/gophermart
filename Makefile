@@ -56,3 +56,6 @@ coverage:  ## Проверка покрытия тестами
 
 coverage_f: ## Более полная информация о покрытии тестами
 	go tool cover -func=coverage.out
+
+localtest:  ## Запуск локальных юнит тестов
+	go test ./internal/... -v

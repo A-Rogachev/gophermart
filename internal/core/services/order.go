@@ -12,9 +12,7 @@ type OrderService struct {
 }
 
 func NewOrderService(repo ports.OrderRepository) *OrderService {
-	return &OrderService{
-		repository: repo,
-	}
+	return &OrderService{repository: repo}
 }
 
 func (s *OrderService) CreateOrder(ctx context.Context, number string, userID int) error {
@@ -33,9 +31,5 @@ func (s *OrderService) CreateOrder(ctx context.Context, number string, userID in
 }
 
 func (s *OrderService) GetUserOrders(ctx context.Context, userID int) ([]domain.Order, error) {
-	orders, err := s.repository.GetOrdersByUserID(ctx, userID)
-	if err != nil {
-		return nil, err
-	}
-	return orders, nil
+	return s.repository.GetOrdersByUserID(ctx, userID)
 }

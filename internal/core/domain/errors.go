@@ -16,3 +16,5 @@ var ErrOtherUserOrder = errors.New("order already created by other user")
 
 var ErrOrderNotRegisteredYet = errors.New("order not registered yet")
 var ErrIncorrectAccrualResponse = errors.New("incorrect accrual response body")
+
+var ErrInvalidUserIdentifier = errors.New("invalid user identifier")

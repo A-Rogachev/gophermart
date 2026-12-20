@@ -37,9 +37,3 @@ func checksum(number int) int {
 	}
 	return luhn % 10
 }
-
-type AccrualUpdate struct {
-	Order   string  `json:"order" binding:"required"`
-	Status  string  `json:"status" binding:"required"`
-	Accrual float64 `json:"accrual"`
-}
