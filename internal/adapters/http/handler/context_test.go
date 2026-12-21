@@ -46,8 +46,10 @@ func TestGetUserID(t *testing.T) {
 		},
 	}
 	for _, test := range tests {
-		userID, ok := getUserID(test.c)
-		assert.Equal(t, userID, test.wantUserID, "user id doesn't match")
-		assert.Equal(t, ok, test.wantOk, "getting user id is broken")
+		t.Run(test.name, func(t *testing.T) {
+			userID, ok := getUserID(test.c)
+			assert.Equal(t, userID, test.wantUserID, "user id doesn't match")
+			assert.Equal(t, ok, test.wantOk, "getting user id is broken")
+		})
 	}
 }

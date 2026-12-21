@@ -14,6 +14,7 @@ func TestNewWithdrawal(t *testing.T) {
 	}
 
 	tests := []struct {
+		name        string
 		userID      int
 		orderNumber string
 		sum         float64
@@ -21,6 +22,7 @@ func TestNewWithdrawal(t *testing.T) {
 		wantError   error
 	}{
 		{
+			name:        "#1 valid data",
 			userID:      1,
 			orderNumber: validOrderNumber,
 			sum:         1.23,
@@ -28,6 +30,7 @@ func TestNewWithdrawal(t *testing.T) {
 			wantError:   nil,
 		},
 		{
+			name:        "#2 invalid order number",
 			userID:      1,
 			orderNumber: validOrderNumber + "43",
 			sum:         1.23,
@@ -35,6 +38,7 @@ func TestNewWithdrawal(t *testing.T) {
 			wantError:   ErrInvalidOrderNumber,
 		},
 		{
+			name:        "#3 invalid order sum",
 			userID:      1,
 			orderNumber: validOrderNumber,
 			sum:         -23.2,
@@ -42,6 +46,7 @@ func TestNewWithdrawal(t *testing.T) {
 			wantError:   ErrInvalidWithdrawalSum,
 		},
 		{
+			name:        "#4 invalid user id",
 			userID:      0,
 			orderNumber: validOrderNumber,
 			sum:         -23.2,
@@ -50,9 +55,11 @@ func TestNewWithdrawal(t *testing.T) {
 		},
 	}
 	for _, test := range tests {
-		w, err := NewWithdrawal(test.userID, test.orderNumber, test.sum)
-		assert.Equal(t, w, test.wantResult, "withdrawal doesn't match")
-		assert.ErrorIs(t, test.wantError, err, "error value doesn't match")
+		t.Run(test.name, func(t *testing.T) {
+			w, err := NewWithdrawal(test.userID, test.orderNumber, test.sum)
+			assert.Equal(t, w, test.wantResult, "withdrawal doesn't match")
+			assert.ErrorIs(t, test.wantError, err, "error value doesn't match")
+		})
 	}
 }
 
@@ -62,12 +69,14 @@ func TestWithdrawalStruct(t *testing.T) {
 	}
 
 	tests := []struct {
+		name          string
 		w             Withdrawal
 		wantJSON      string
 		wantJSONMatch bool
 		wantError     error
 	}{
 		{
+			name: "#1 valid input data",
 			w: Withdrawal{
 				ID:     1,
 				UserID: 2,
@@ -79,6 +88,7 @@ func TestWithdrawalStruct(t *testing.T) {
 			wantError:     nil,
 		},
 		{
+			name: "#2 json doesnt match",
 			w: Withdrawal{
 				ID:     1,
 				UserID: 2,
@@ -91,16 +101,18 @@ func TestWithdrawalStruct(t *testing.T) {
 		},
 	}
 	for _, test := range tests {
-		body, _ := json.Marshal(test.w)
-		var want, got any
+		t.Run(test.name, func(t *testing.T) {
+			body, _ := json.Marshal(test.w)
+			var want, got any
 
-		require.NoError(t, json.Unmarshal([]byte(test.wantJSON), &want))
-		require.NoError(t, json.Unmarshal(body, &got))
+			require.NoError(t, json.Unmarshal([]byte(test.wantJSON), &want))
+			require.NoError(t, json.Unmarshal(body, &got))
 
-		if test.wantJSONMatch {
-			assert.Equal(t, want, got, "JSON responses must match")
-		} else {
-			assert.NotEqual(t, want, got, "JSON responses must differ")
-		}
+			if test.wantJSONMatch {
+				assert.Equal(t, want, got, "JSON responses must match")
+			} else {
+				assert.NotEqual(t, want, got, "JSON responses must differ")
+			}
+		})
 	}
 }

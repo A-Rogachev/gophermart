@@ -49,10 +49,12 @@ func TestAuthMiddleware(t *testing.T) {
 	})
 
 	tests := []struct {
+		name   string
 		cookie http.Cookie
 		status int
 	}{
 		{
+			name: "#1 incorrect cookie auth key",
 			cookie: http.Cookie{
 				Name:     incorrectCookieKey,
 				Value:    correctToken,
@@ -63,6 +65,7 @@ func TestAuthMiddleware(t *testing.T) {
 			status: http.StatusUnauthorized,
 		},
 		{
+			name: "#2 incorrect token",
 			cookie: http.Cookie{
 				Name:     correctCookieKey,
 				Value:    incorrectToken,
@@ -73,6 +76,7 @@ func TestAuthMiddleware(t *testing.T) {
 			status: http.StatusUnauthorized,
 		},
 		{
+			name: "#3 valid key and token",
 			cookie: http.Cookie{
 				Name:     correctCookieKey,
 				Value:    correctToken,
@@ -84,12 +88,14 @@ func TestAuthMiddleware(t *testing.T) {
 		},
 	}
 	for _, test := range tests {
-		w := httptest.NewRecorder()
+		t.Run(test.name, func(t *testing.T) {
+			w := httptest.NewRecorder()
 
-		req, _ := http.NewRequest("GET", URI, nil)
-		req.AddCookie(&test.cookie)
+			req, _ := http.NewRequest("GET", URI, nil)
+			req.AddCookie(&test.cookie)
 
-		router.ServeHTTP(w, req)
-		assert.Equal(t, test.status, w.Code, "status code doesn't match")
+			router.ServeHTTP(w, req)
+			assert.Equal(t, test.status, w.Code, "status code doesn't match")
+		})
 	}
 }
