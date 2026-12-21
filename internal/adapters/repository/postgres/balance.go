@@ -140,7 +140,7 @@ func (r *BalanceRepository) ProcessWithdrawal(
 		insertWithdrawalQuery,
 		userID,
 		orderNumber,
-		amount*100,
+		int64(math.Round(amount*100)),
 	)
 	if err != nil {
 		return fmt.Errorf("insert withdrawal: %w", err)

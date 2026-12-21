@@ -77,7 +77,7 @@ func (r *OrderRepository) GetOrdersByUserID(
 
 	for rows.Next() {
 		var order domain.Order
-		var accrual *float64
+		var accrual *int
 
 		if err := rows.Scan(
 			&order.UserID,
@@ -89,7 +89,7 @@ func (r *OrderRepository) GetOrdersByUserID(
 			return nil, err
 		}
 		if accrual != nil {
-			order.Accrual = *accrual / 100
+			order.Accrual = float64(*accrual) / 100
 		}
 
 		orders = append(orders, order)

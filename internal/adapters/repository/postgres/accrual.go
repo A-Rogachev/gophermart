@@ -107,7 +107,7 @@ func (r *AccrualRepository) UpdateAccrual(
 	result, err := tx.ExecContext(
 		ctx,
 		updateUserBalance,
-		accrualUpdate.Accrual*100,
+		int64(math.Round(accrualUpdate.Accrual*100)),
 		userID,
 	)
 	if err != nil {
