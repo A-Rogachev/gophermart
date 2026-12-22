@@ -67,13 +67,13 @@ func (r *OrderRepository) GetOrdersByUserID(
 	ctx context.Context,
 	userID int,
 ) ([]domain.Order, error) {
+	var orders []domain.Order
+
 	rows, err := r.conn.QueryContext(ctx, getOrders, userID)
 	if err != nil {
-		return nil, err
+		return orders, err
 	}
 	defer rows.Close()
-
-	var orders []domain.Order
 
 	for rows.Next() {
 		var order domain.Order
@@ -86,7 +86,7 @@ func (r *OrderRepository) GetOrdersByUserID(
 			&accrual,
 			&order.UploadedAt,
 		); err != nil {
-			return nil, err
+			return orders, err
 		}
 		if accrual != nil {
 			order.Accrual = float64(*accrual) / 100
@@ -96,7 +96,7 @@ func (r *OrderRepository) GetOrdersByUserID(
 	}
 
 	if err := rows.Err(); err != nil {
-		return nil, err
+		return orders, err
 	}
 
 	return orders, nil

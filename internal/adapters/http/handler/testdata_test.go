@@ -1,9 +1,10 @@
 package handler
 
-const skipTestMessage = "=================== skipping test in short mode"
-
-const loggedUserID = 1
-const validOrderNumber = "12345678903"
+const (
+	skipTestMessage  = "=================== skipping test in short mode"
+	loggedUserID     = 1
+	validOrderNumber = "12345678903"
+)
 
 type MockLogger struct {
 	errors []string

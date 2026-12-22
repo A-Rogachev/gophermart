@@ -9,6 +9,10 @@ import (
 )
 
 func TestRateLimiterParseRetryAfter(t *testing.T) {
+	if testing.Short() {
+		t.Skip(skipTestMessage)
+	}
+
 	limiter := NewRateLimiter()
 
 	tests := []struct {
@@ -63,6 +67,10 @@ func TestRateLimiterParseRetryAfter(t *testing.T) {
 }
 
 func TestRateLimiterPause(t *testing.T) {
+	if testing.Short() {
+		t.Skip(skipTestMessage)
+	}
+
 	limiter := NewRateLimiter()
 
 	start := time.Now()
