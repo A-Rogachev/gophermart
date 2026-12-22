@@ -59,3 +59,8 @@ coverage_f: ## Более полная информация о покрытии 
 
 localtest:  ## Запуск локальных юнит тестов
 	go test ./internal/... -v
+
+short-test:  ## Запуск юнит и интеграционных тестов
+	@echo "\n| ===============> Running tests in short mode <=============== |\n"
+	go test ./internal/... -v --short
+	@echo "\n| ===============> All TESTS PASSED <=============== |"

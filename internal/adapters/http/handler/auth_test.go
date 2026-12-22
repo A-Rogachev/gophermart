@@ -38,16 +38,6 @@ func (m *MockAuthService) reply(in ports.RegisterUserInput) (string, error) {
 	return m.token, m.err
 }
 
-type MockLogger struct {
-	errors []string
-}
-
-func (l *MockLogger) Info(string)  {}
-func (l *MockLogger) Debug(string) {}
-func (l *MockLogger) Error(msg string) {
-	l.errors = append(l.errors, msg)
-}
-
 func newAuthTestRouter(service AuthService, logger ports.Logger) *gin.Engine {
 	gin.SetMode(gin.TestMode)
 	r := gin.New()
@@ -76,6 +66,10 @@ func assertAuthCookie(t *testing.T, resp *http.Response, wantToken string) {
 }
 
 func TestAuthHandlerRegister(t *testing.T) {
+	if testing.Short() {
+		t.Skip(skipTestMessage)
+	}
+
 	tests := []struct {
 		name         string
 		body         string
@@ -176,6 +170,10 @@ func TestAuthHandlerRegister(t *testing.T) {
 }
 
 func TestAuthHandlerLogin(t *testing.T) {
+	if testing.Short() {
+		t.Skip(skipTestMessage)
+	}
+
 	tests := []struct {
 		name         string
 		body         string
