@@ -126,3 +126,203 @@ func TestBalanceRepositoryGetUserWithdrawals(t *testing.T) {
 	assert.InDelta(t, 1.23, got[0].Sum, 0.001)
 	require.NoError(t, mock.ExpectationsWereMet())
 }
+
+func TestBalanceRepositoryProcessWithdrawal(t *testing.T) {
+	if testing.Short() {
+		t.Skip(skipTestMessage)
+	}
+
+	t.Parallel()
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err, ErrCreatingStubConnectionMsg)
+	defer db.Close()
+
+	repo := NewBalanceRepository(db, nil)
+
+	amount := 2.34
+	amountInCents := int64(234)
+
+	mock.ExpectBegin()
+	mock.ExpectExec(regexp.QuoteMeta(withdrawBalanceQuery)).
+		WithArgs(userID, amountInCents).
+		WillReturnResult(
+			sqlmock.NewResult(0, 1),
+		)
+
+	mock.ExpectExec(regexp.QuoteMeta(insertWithdrawalQuery)).
+		WithArgs(userID, validOrderNumber, amountInCents).
+		WillReturnResult(
+			sqlmock.NewResult(1, 1),
+		)
+
+	mock.ExpectCommit()
+
+	err = repo.ProcessWithdrawal(
+		context.Background(),
+		userID,
+		validOrderNumber,
+		amount,
+	)
+
+	require.NoError(t, err)
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+func TestBalanceRepositoryProcessWithdrawalBeginError(t *testing.T) {
+	if testing.Short() {
+		t.Skip(skipTestMessage)
+	}
+
+	t.Parallel()
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err, ErrCreatingStubConnectionMsg)
+	defer db.Close()
+	repo := NewBalanceRepository(db, nil)
+
+	mock.ExpectBegin().
+		WillReturnError(ErrDB)
+
+	err = repo.ProcessWithdrawal(
+		context.Background(),
+		userID,
+		validOrderNumber,
+		2.34,
+	)
+
+	require.Error(t, err)
+	assert.ErrorIs(t, err, ErrDB)
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+func TestBalanceRepositoryProcessWithdrawalUpdateError(t *testing.T) {
+	if testing.Short() {
+		t.Skip(skipTestMessage)
+	}
+
+	t.Parallel()
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err, ErrCreatingStubConnectionMsg)
+	defer db.Close()
+
+	repo := NewBalanceRepository(db, nil)
+
+	mock.ExpectBegin()
+
+	mock.ExpectExec(regexp.QuoteMeta(withdrawBalanceQuery)).
+		WithArgs(userID, int64(234)).
+		WillReturnError(ErrDB)
+
+	mock.ExpectRollback()
+	err = repo.ProcessWithdrawal(
+		context.Background(),
+		userID,
+		validOrderNumber,
+		2.34,
+	)
+
+	require.Error(t, err)
+	assert.ErrorIs(t, err, ErrDB)
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+func TestBalanceRepositoryProcessWithdrawalInsufficientFunds(t *testing.T) {
+	if testing.Short() {
+		t.Skip(skipTestMessage)
+	}
+
+	t.Parallel()
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err, ErrCreatingStubConnectionMsg)
+	defer db.Close()
+
+	repo := NewBalanceRepository(db, nil)
+
+	mock.ExpectBegin()
+	mock.ExpectExec(regexp.QuoteMeta(withdrawBalanceQuery)).
+		WithArgs(userID, int64(234)).
+		WillReturnResult(
+			sqlmock.NewResult(0, 0),
+		)
+
+	mock.ExpectRollback()
+
+	err = repo.ProcessWithdrawal(
+		context.Background(),
+		userID,
+		validOrderNumber,
+		2.34,
+	)
+
+	assert.ErrorIs(t, err, domain.ErrInsufficientFunds)
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+func TestBalanceRepositoryProcessWithdrawalRowsAffectedError(t *testing.T) {
+	if testing.Short() {
+		t.Skip(skipTestMessage)
+	}
+
+	t.Parallel()
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err, ErrCreatingStubConnectionMsg)
+	defer db.Close()
+
+	repo := NewBalanceRepository(db, nil)
+
+	mock.ExpectBegin()
+	mock.ExpectExec(regexp.QuoteMeta(withdrawBalanceQuery)).
+		WithArgs(userID, int64(234)).
+		WillReturnResult(
+			sqlmock.NewErrorResult(ErrDB),
+		)
+
+	mock.ExpectRollback()
+
+	err = repo.ProcessWithdrawal(
+		context.Background(),
+		userID,
+		validOrderNumber,
+		2.34,
+	)
+
+	require.Error(t, err)
+	assert.ErrorIs(t, err, ErrDB)
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+func TestBalanceRepositoryProcessWithdrawalInsertError(t *testing.T) {
+	if testing.Short() {
+		t.Skip(skipTestMessage)
+	}
+
+	t.Parallel()
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err, ErrCreatingStubConnectionMsg)
+	defer db.Close()
+
+	repo := NewBalanceRepository(db, nil)
+
+	mock.ExpectBegin()
+	mock.ExpectExec(regexp.QuoteMeta(withdrawBalanceQuery)).
+		WithArgs(userID, int64(234)).
+		WillReturnResult(
+			sqlmock.NewResult(0, 1),
+		)
+
+	mock.ExpectExec(regexp.QuoteMeta(insertWithdrawalQuery)).
+		WithArgs(userID, validOrderNumber, int64(234)).
+		WillReturnError(ErrDB)
+
+	mock.ExpectRollback()
+
+	err = repo.ProcessWithdrawal(
+		context.Background(),
+		userID,
+		validOrderNumber,
+		2.34,
+	)
+
+	require.Error(t, err)
+	assert.ErrorIs(t, err, ErrDB)
+	require.NoError(t, mock.ExpectationsWereMet())
+}

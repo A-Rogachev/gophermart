@@ -13,6 +13,12 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+const (
+	userLogin    = "user"
+	userPassword = "hashed-password"
+	userToken    = "token-123"
+)
+
 func TestAuthRepositoryGetUserIDByToken(t *testing.T) {
 	if testing.Short() {
 		t.Skip(skipTestMessage)
@@ -71,6 +77,7 @@ func TestAuthRepositoryUpsertToken(t *testing.T) {
 		t.Skip(skipTestMessage)
 	}
 
+	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -101,6 +108,7 @@ func TestAuthRepositoryUpsertTokenError(t *testing.T) {
 		t.Skip(skipTestMessage)
 	}
 
+	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -124,6 +132,7 @@ func TestAuthRepositoryFindByLogin(t *testing.T) {
 		t.Skip(skipTestMessage)
 	}
 
+	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -157,6 +166,7 @@ func TestAuthRepositoryFindByLoginNotFound(t *testing.T) {
 		t.Skip(skipTestMessage)
 	}
 
+	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -179,8 +189,13 @@ func TestAuthRepositoryFindByLoginNotFound(t *testing.T) {
 }
 
 func TestAuthRepositoryFindByLoginQueryError(t *testing.T) {
+	if testing.Short() {
+		t.Skip(skipTestMessage)
+	}
+
+	t.Parallel()
 	db, mock, err := sqlmock.New()
-	require.NoError(t, err)
+	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
 	repo := NewAuthRepository(db, nil)
@@ -194,6 +209,268 @@ func TestAuthRepositoryFindByLoginQueryError(t *testing.T) {
 
 	assert.Equal(t, ports.LoginUserOutput{}, got)
 	require.Error(t, err)
+	assert.ErrorIs(t, err, ErrDB)
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+func TestAuthRepositoryRegisterAndAuthenticate(t *testing.T) {
+	if testing.Short() {
+		t.Skip(skipTestMessage)
+	}
+
+	t.Parallel()
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err, ErrCreatingStubConnectionMsg)
+	defer db.Close()
+
+	repo := NewAuthRepository(db, nil)
+
+	mock.ExpectBegin()
+	mock.ExpectQuery(regexp.QuoteMeta(insertUser)).
+		WithArgs(userLogin, userPassword).
+		WillReturnRows(
+			sqlmock.NewRows([]string{"id"}).
+				AddRow(1),
+		)
+
+	mock.ExpectQuery(regexp.QuoteMeta(upsertToken)).
+		WithArgs(1, userToken).
+		WillReturnRows(
+			sqlmock.NewRows([]string{"token"}).
+				AddRow(userToken),
+		)
+
+	mock.ExpectExec(regexp.QuoteMeta(createZeroBalance)).
+		WithArgs(1, 0, 0).
+		WillReturnResult(
+			sqlmock.NewResult(0, 1),
+		)
+
+	mock.ExpectCommit()
+
+	err = repo.RegisterAndAuthenticate(
+		context.Background(),
+		userLogin,
+		userPassword,
+		userToken,
+	)
+
+	require.NoError(t, err)
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+// ошибка в начале транзакции
+func TestAuthRepositoryRegisterAndAuthenticateBeginError(t *testing.T) {
+	if testing.Short() {
+		t.Skip(skipTestMessage)
+	}
+
+	t.Parallel()
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err, ErrCreatingStubConnectionMsg)
+	defer db.Close()
+
+	repo := NewAuthRepository(db, nil)
+
+	mock.ExpectBegin().
+		WillReturnError(ErrDB)
+
+	err = repo.RegisterAndAuthenticate(
+		context.Background(),
+		userLogin,
+		userPassword,
+		userToken,
+	)
+
+	assert.ErrorIs(t, err, ErrDB)
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+// пользователь уже сущеcтвует
+func TestAuthRepositoryRegisterAndAuthenticateLoginAlreadyExists(t *testing.T) {
+	if testing.Short() {
+		t.Skip(skipTestMessage)
+	}
+
+	t.Parallel()
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err, ErrCreatingStubConnectionMsg)
+	defer db.Close()
+
+	repo := NewAuthRepository(db, nil)
+
+	mock.ExpectBegin()
+	mock.ExpectQuery(regexp.QuoteMeta(insertUser)).
+		WithArgs("user", "hashed-password").
+		WillReturnError(sql.ErrNoRows)
+	mock.ExpectRollback()
+
+	err = repo.RegisterAndAuthenticate(
+		context.Background(),
+		userLogin,
+		userPassword,
+		userToken,
+	)
+
+	assert.ErrorIs(t, err, domain.ErrLoginAlreadyExists)
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+// ошибка при создании пользователя
+func TestAuthRepositoryRegisterAndAuthenticateInsertUserError(t *testing.T) {
+	if testing.Short() {
+		t.Skip(skipTestMessage)
+	}
+
+	t.Parallel()
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err, ErrCreatingStubConnectionMsg)
+	defer db.Close()
+
+	repo := NewAuthRepository(db, nil)
+
+	mock.ExpectBegin()
+	mock.ExpectQuery(regexp.QuoteMeta(insertUser)).
+		WithArgs("user", "hashed-password").
+		WillReturnError(ErrDB)
+
+	mock.ExpectRollback()
+
+	err = repo.RegisterAndAuthenticate(
+		context.Background(),
+		userLogin,
+		userPassword,
+		userToken,
+	)
+
+	require.Error(t, err)
+	assert.ErrorIs(t, err, ErrDB)
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+// ошибка при сохранении токена
+func TestAuthRepositoryRegisterAndAuthenticateUpsertTokenError(t *testing.T) {
+	if testing.Short() {
+		t.Skip(skipTestMessage)
+	}
+
+	t.Parallel()
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err, ErrCreatingStubConnectionMsg)
+	defer db.Close()
+
+	repo := NewAuthRepository(db, nil)
+
+	mock.ExpectBegin()
+	mock.ExpectQuery(regexp.QuoteMeta(insertUser)).
+		WithArgs("user", "hashed-password").
+		WillReturnRows(
+			sqlmock.NewRows([]string{"id"}).
+				AddRow(1),
+		)
+
+	mock.ExpectQuery(regexp.QuoteMeta(upsertToken)).
+		WithArgs(1, "token-123").
+		WillReturnError(ErrDB)
+
+	mock.ExpectRollback()
+
+	err = repo.RegisterAndAuthenticate(
+		context.Background(),
+		userLogin,
+		userPassword,
+		userToken,
+	)
+
+	assert.ErrorIs(t, err, ErrDB)
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+// ошибка при создании нулевого баланса
+func TestAuthRepositoryRegisterAndAuthenticateCreateBalanceError(t *testing.T) {
+	if testing.Short() {
+		t.Skip(skipTestMessage)
+	}
+
+	t.Parallel()
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err, ErrCreatingStubConnectionMsg)
+	defer db.Close()
+
+	repo := NewAuthRepository(db, nil)
+
+	mock.ExpectBegin()
+	mock.ExpectQuery(regexp.QuoteMeta(insertUser)).
+		WithArgs("user", "hashed-password").
+		WillReturnRows(
+			sqlmock.NewRows([]string{"id"}).
+				AddRow(1),
+		)
+
+	mock.ExpectQuery(regexp.QuoteMeta(upsertToken)).
+		WithArgs(1, "token-123").
+		WillReturnRows(
+			sqlmock.NewRows([]string{"token"}).
+				AddRow("token-123"),
+		)
+
+	mock.ExpectExec(regexp.QuoteMeta(createZeroBalance)).
+		WithArgs(1, 0, 0).
+		WillReturnError(ErrDB)
+
+	mock.ExpectRollback()
+
+	err = repo.RegisterAndAuthenticate(
+		context.Background(),
+		userLogin,
+		userPassword,
+		userToken,
+	)
+
+	assert.ErrorIs(t, err, ErrDB)
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+// ошибка при коммите
+func TestAuthRepositoryRegisterAndAuthenticateCommitError(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err)
+	defer db.Close()
+
+	repo := NewAuthRepository(db, nil)
+
+	mock.ExpectBegin()
+
+	mock.ExpectQuery(regexp.QuoteMeta(insertUser)).
+		WithArgs(userLogin, userPassword).
+		WillReturnRows(
+			sqlmock.NewRows([]string{"id"}).
+				AddRow(1),
+		)
+
+	mock.ExpectQuery(regexp.QuoteMeta(upsertToken)).
+		WithArgs(userID, userToken).
+		WillReturnRows(
+			sqlmock.NewRows([]string{"token"}).
+				AddRow(userToken),
+		)
+
+	mock.ExpectExec(regexp.QuoteMeta(createZeroBalance)).
+		WithArgs(1, 0, 0).
+		WillReturnResult(
+			sqlmock.NewResult(0, 1),
+		)
+
+	mock.ExpectCommit().
+		WillReturnError(ErrDB)
+
+	err = repo.RegisterAndAuthenticate(
+		context.Background(),
+		userLogin,
+		userPassword,
+		userToken,
+	)
+
 	assert.ErrorIs(t, err, ErrDB)
 	require.NoError(t, mock.ExpectationsWereMet())
 }

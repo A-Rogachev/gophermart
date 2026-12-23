@@ -7,6 +7,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/A-Rogachev/gophermart/internal/core/domain"
+	"github.com/A-Rogachev/gophermart/internal/core/ports"
 	"github.com/DATA-DOG/go-sqlmock"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -94,5 +96,202 @@ func TestOrderRepositoryGetOrdersQueryError(t *testing.T) {
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "database is unavailable")
 
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+func TestOrderRepositorySaveOrder(t *testing.T) {
+	if testing.Short() {
+		t.Skip(skipTestMessage)
+	}
+
+	t.Parallel()
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err, ErrCreatingStubConnectionMsg)
+	defer db.Close()
+
+	repo := NewOrderRepository(db, nil)
+
+	order := ports.CreateOrderInput{
+		UserID: userID,
+		Number: validOrderNumber,
+	}
+
+	mock.ExpectExec(regexp.QuoteMeta(insertOrder)).
+		WithArgs(order.UserID, order.Number).
+		WillReturnResult(
+			sqlmock.NewResult(1, 1),
+		)
+
+	err = repo.SaveOrder(context.Background(), order)
+
+	require.NoError(t, err)
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+func TestOrderRepositorySaveOrderExecError(t *testing.T) {
+	if testing.Short() {
+		t.Skip(skipTestMessage)
+	}
+
+	t.Parallel()
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err, ErrCreatingStubConnectionMsg)
+	defer db.Close()
+
+	repo := NewOrderRepository(db, nil)
+
+	order := ports.CreateOrderInput{
+		UserID: userID,
+		Number: validOrderNumber,
+	}
+
+	mock.ExpectExec(regexp.QuoteMeta(insertOrder)).
+		WithArgs(order.UserID, order.Number).
+		WillReturnError(ErrDB)
+
+	err = repo.SaveOrder(context.Background(), order)
+
+	require.Error(t, err)
+	assert.ErrorIs(t, err, ErrDB)
+
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+func TestOrderRepositorySaveOrderRowsAffectedError(t *testing.T) {
+	if testing.Short() {
+		t.Skip(skipTestMessage)
+	}
+
+	t.Parallel()
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err, ErrCreatingStubConnectionMsg)
+	defer db.Close()
+
+	repo := NewOrderRepository(db, nil)
+
+	order := ports.CreateOrderInput{
+		UserID: userID,
+		Number: validOrderNumber,
+	}
+
+	mock.ExpectExec(regexp.QuoteMeta(insertOrder)).
+		WithArgs(order.UserID, order.Number).
+		WillReturnResult(
+			sqlmock.NewErrorResult(ErrDB),
+		)
+
+	err = repo.SaveOrder(context.Background(), order)
+
+	require.Error(t, err)
+	assert.ErrorIs(t, err, ErrDB)
+
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+func TestOrderRepositorySaveOrderSameUser(t *testing.T) {
+	if testing.Short() {
+		t.Skip(skipTestMessage)
+	}
+
+	t.Parallel()
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err, ErrCreatingStubConnectionMsg)
+	defer db.Close()
+
+	repo := NewOrderRepository(db, nil)
+
+	order := ports.CreateOrderInput{
+		UserID: userID,
+		Number: validOrderNumber,
+	}
+
+	mock.ExpectExec(regexp.QuoteMeta(insertOrder)).
+		WithArgs(order.UserID, order.Number).
+		WillReturnResult(
+			sqlmock.NewResult(0, 0),
+		)
+
+	mock.ExpectQuery(regexp.QuoteMeta(getUserIDbyOrder)).
+		WithArgs(order.Number).
+		WillReturnRows(
+			sqlmock.NewRows([]string{"user_id"}).
+				AddRow(order.UserID),
+		)
+
+	err = repo.SaveOrder(context.Background(), order)
+
+	assert.ErrorIs(t, err, domain.ErrSameUserOrder)
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+func TestOrderRepositorySaveOrderOtherUser(t *testing.T) {
+	if testing.Short() {
+		t.Skip(skipTestMessage)
+	}
+
+	t.Parallel()
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err, ErrCreatingStubConnectionMsg)
+	defer db.Close()
+
+	repo := NewOrderRepository(db, nil)
+
+	order := ports.CreateOrderInput{
+		UserID: userID,
+		Number: validOrderNumber,
+	}
+
+	otherUserID := userID + 1
+
+	mock.ExpectExec(regexp.QuoteMeta(insertOrder)).
+		WithArgs(order.UserID, order.Number).
+		WillReturnResult(
+			sqlmock.NewResult(0, 0),
+		)
+
+	mock.ExpectQuery(regexp.QuoteMeta(getUserIDbyOrder)).
+		WithArgs(order.Number).
+		WillReturnRows(
+			sqlmock.NewRows([]string{"user_id"}).
+				AddRow(otherUserID),
+		)
+
+	err = repo.SaveOrder(context.Background(), order)
+
+	assert.ErrorIs(t, err, domain.ErrOtherUserOrder)
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+func TestOrderRepositorySaveOrderFindOwnerError(t *testing.T) {
+	if testing.Short() {
+		t.Skip(skipTestMessage)
+	}
+
+	t.Parallel()
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err, ErrCreatingStubConnectionMsg)
+	defer db.Close()
+
+	repo := NewOrderRepository(db, nil)
+
+	order := ports.CreateOrderInput{
+		UserID: userID,
+		Number: validOrderNumber,
+	}
+
+	mock.ExpectExec(regexp.QuoteMeta(insertOrder)).
+		WithArgs(order.UserID, order.Number).
+		WillReturnResult(
+			sqlmock.NewResult(0, 0),
+		)
+
+	mock.ExpectQuery(regexp.QuoteMeta(getUserIDbyOrder)).
+		WithArgs(order.Number).
+		WillReturnError(ErrDB)
+
+	err = repo.SaveOrder(context.Background(), order)
+
+	require.Error(t, err)
+	assert.ErrorIs(t, err, ErrDB)
 	require.NoError(t, mock.ExpectationsWereMet())
 }
