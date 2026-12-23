@@ -52,7 +52,6 @@ func main() {
 	publicAPI, protectedAPI := rg.Group("/"), rg.Group("/")
 	protectedAPI.Use(middleware.AuthMiddleware(authRepo))
 
-	// Создание хендлеров для обработки запросов
 	authHandler := handler.NewAuthHandler(
 		appLogger,
 		services.NewAuthService(authRepo),
@@ -66,12 +65,10 @@ func main() {
 		services.NewOrderService(orderRepo),
 	)
 
-	// Регистрация маршрутов приложения
 	authHandler.RegisterRoutes(publicAPI)
 	balanceHandler.RegisterRoutes(protectedAPI)
 	orderHandler.RegisterRoutes(protectedAPI)
 
-	// Клиент для обновления бонусного баланса пользователей - - - //
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -83,7 +80,6 @@ func main() {
 	)
 	go accrualClient.Run(ctx)
 	defer accrualClient.Stop()
-	// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - //
 
 	if err := endless.ListenAndServe(cfg.ServerAddress, r); err != nil {
 		appLogger.Error(err.Error())

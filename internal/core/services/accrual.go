@@ -18,7 +18,6 @@ const (
 	RegisterOrderBufferSize int           = 100
 	UpdatersPoolSize                      = 3
 	RegistrationInterval    time.Duration = 5 * time.Second
-	CheckingInterval        time.Duration = 20 * time.Second
 	MaxGetStatusAttempts    int           = 3
 )
 

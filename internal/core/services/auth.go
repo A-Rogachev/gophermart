@@ -13,7 +13,6 @@ import (
 )
 
 const (
-	loginMaxLength = 50
 	bcryptMaxBytes = 72
 )
 

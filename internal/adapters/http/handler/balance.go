@@ -7,7 +7,7 @@ import (
 
 	"github.com/A-Rogachev/gophermart/internal/core/domain"
 	"github.com/A-Rogachev/gophermart/internal/core/ports"
-	"github.com/bytedance/gopkg/util/logger"
+
 	"github.com/gin-gonic/gin"
 )
 
@@ -63,8 +63,9 @@ func (h *BalanceHandler) withdrawalsInfo(c *gin.Context) {
 	}
 	withdrawals, err := h.balanceService.GetWithdrawals(c.Request.Context(), userID)
 	if err != nil {
-		logger.Error(err.Error())
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		h.logger.Error(err.Error())
+		c.AbortWithStatus(http.StatusInternalServerError)
+		return
 	}
 	if len(withdrawals) == 0 {
 		c.Status(http.StatusNoContent)

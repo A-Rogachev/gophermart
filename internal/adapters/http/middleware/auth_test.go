@@ -42,7 +42,7 @@ func TestAuthMiddleware(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 
 	router := gin.New()
-	router.Use(AuthMiddleware(MockAuthService{})) // your middleware
+	router.Use(AuthMiddleware(MockAuthService{}))
 
 	router.GET(URI, func(c *gin.Context) {
 		c.String(http.StatusOK, "ok")

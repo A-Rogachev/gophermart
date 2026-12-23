@@ -137,9 +137,8 @@ func TestBalanceHandlerWithdrawalsInfo(t *testing.T) {
 			name:       "#1 service error",
 			userID:     loggedUserID,
 			serviceErr: errors.New("service error"),
-			wantStatus: http.StatusBadRequest,
+			wantStatus: http.StatusInternalServerError,
 			wantCalled: true,
-			wantBody:   `{"error":"service error"}`,
 		},
 		{
 			name:       "#2 user not logged",
