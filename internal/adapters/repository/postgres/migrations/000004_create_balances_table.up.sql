@@ -2,6 +2,6 @@
 
 CREATE TABLE public.user_balances (
     user_id BIGINT PRIMARY KEY REFERENCES users(id),
-    current INT NOT NULL DEFAULT 0,
-    withdrawn INT NOT NULL DEFAULT 0
+    current BIGINT NOT NULL DEFAULT 0,
+    withdrawn BIGINT NOT NULL DEFAULT 0
 );
