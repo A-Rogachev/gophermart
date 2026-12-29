@@ -14,4 +14,4 @@ CREATE TABLE public.orders (
         CHECK (status IN ('NEW', 'PROCESSING', 'INVALID', 'PROCESSED'))
 );
 
-CREATE INDEX orders_user_id_idx ON public.orders(user_id);
+CREATE INDEX orders_desc_idx ON public.orders(user_id, uploaded_at DESC)
