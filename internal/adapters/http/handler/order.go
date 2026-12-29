@@ -67,6 +67,7 @@ func (h *OrderHandler) loadOrderNumber(c *gin.Context) {
 	} else if errors.Is(err, domain.ErrOtherUserOrder) {
 		c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
 	} else {
+		h.logger.Error(err.Error())
 		c.AbortWithStatus(http.StatusInternalServerError)
 	}
 
