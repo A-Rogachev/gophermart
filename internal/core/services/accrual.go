@@ -1,6 +1,7 @@
 package services
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -154,13 +155,18 @@ func (a *AccrualClient) GetAccrualStatus(
 	var accrualStatus domain.AccrualUpdate
 	URI := a.address + orderNumber
 	var resp *http.Response
-	var err error
 
 	for i := range MaxGetStatusAttempts {
 		if err := a.limiter.Wait(ctx); err != nil {
 			return accrualStatus, err
 		}
-		resp, err = a.sender.Get(URI)
+		req, err := http.NewRequestWithContext(
+			ctx,
+			"GET",
+			URI,
+			bytes.NewBuffer([]byte("something")),
+		)
+		resp, err = a.sender.Do(req)
 		if err != nil {
 			if i == MaxGetStatusAttempts-1 {
 				return accrualStatus, err
