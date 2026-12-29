@@ -11,7 +11,7 @@ const (
 
 type Order struct {
 	Number     OrderNumber `json:"number"`
-	UserID     int         `json:"user_id"`
+	UserID     int         `json:"-"`
 	Status     string      `json:"status"`
 	UploadedAt string      `json:"uploaded_at"`
 	Accrual    float64     `json:"accrual"`
