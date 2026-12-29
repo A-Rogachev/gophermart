@@ -28,10 +28,6 @@ func (r *MockOrderRepository) GetOrdersByUserID(_ context.Context, userID int) (
 	return r.orders, r.err
 }
 func TestServiceCreateOrder(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	service := NewOrderService(&MockOrderRepository{})
 	ctx := context.Background()
 
@@ -69,10 +65,6 @@ func TestServiceCreateOrder(t *testing.T) {
 }
 
 func TestServiceGetUserOrders(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	orders := []domain.Order{
 		{
 			Number: validOrderNumber,

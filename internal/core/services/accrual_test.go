@@ -30,10 +30,6 @@ func (l *AccrualTestLogger) Debug(message string) {
 }
 
 func TestAccrualClientGetAccrualStatus(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	tests := []struct {
 		name         string
 		statusCode   int

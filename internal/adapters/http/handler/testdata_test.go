@@ -1,7 +1,6 @@
 package handler
 
 const (
-	skipTestMessage  = "=================== skipping test in short mode"
 	loggedUserID     = 1
 	validOrderNumber = "12345678903"
 )

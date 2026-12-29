@@ -155,12 +155,13 @@ func (a *AccrualClient) GetAccrualStatus(
 	var accrualStatus domain.AccrualUpdate
 	URI := a.address + orderNumber
 	var resp *http.Response
+	var err error
 
 	for i := range MaxGetStatusAttempts {
 		if err := a.limiter.Wait(ctx); err != nil {
 			return accrualStatus, err
 		}
-		req, err := http.NewRequestWithContext(
+		req, _ := http.NewRequestWithContext(
 			ctx,
 			"GET",
 			URI,

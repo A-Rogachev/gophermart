@@ -20,10 +20,6 @@ const (
 )
 
 func TestAuthRepositoryGetUserIDByToken(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -46,10 +42,6 @@ func TestAuthRepositoryGetUserIDByToken(t *testing.T) {
 }
 
 func TestAuthRepositoryGetUserIDByTokenNotFound(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -73,10 +65,6 @@ func TestAuthRepositoryGetUserIDByTokenNotFound(t *testing.T) {
 }
 
 func TestAuthRepositoryUpsertToken(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -104,10 +92,6 @@ func TestAuthRepositoryUpsertToken(t *testing.T) {
 }
 
 func TestAuthRepositoryUpsertTokenError(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -128,10 +112,6 @@ func TestAuthRepositoryUpsertTokenError(t *testing.T) {
 }
 
 func TestAuthRepositoryFindByLogin(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -162,10 +142,6 @@ func TestAuthRepositoryFindByLogin(t *testing.T) {
 }
 
 func TestAuthRepositoryFindByLoginNotFound(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -189,10 +165,6 @@ func TestAuthRepositoryFindByLoginNotFound(t *testing.T) {
 }
 
 func TestAuthRepositoryFindByLoginQueryError(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -214,10 +186,6 @@ func TestAuthRepositoryFindByLoginQueryError(t *testing.T) {
 }
 
 func TestAuthRepositoryRegisterAndAuthenticate(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -261,10 +229,6 @@ func TestAuthRepositoryRegisterAndAuthenticate(t *testing.T) {
 
 // ошибка в начале транзакции
 func TestAuthRepositoryRegisterAndAuthenticateBeginError(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -288,10 +252,6 @@ func TestAuthRepositoryRegisterAndAuthenticateBeginError(t *testing.T) {
 
 // пользователь уже сущеcтвует
 func TestAuthRepositoryRegisterAndAuthenticateLoginAlreadyExists(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -318,10 +278,6 @@ func TestAuthRepositoryRegisterAndAuthenticateLoginAlreadyExists(t *testing.T) {
 
 // ошибка при создании пользователя
 func TestAuthRepositoryRegisterAndAuthenticateInsertUserError(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -350,10 +306,6 @@ func TestAuthRepositoryRegisterAndAuthenticateInsertUserError(t *testing.T) {
 
 // ошибка при сохранении токена
 func TestAuthRepositoryRegisterAndAuthenticateUpsertTokenError(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -388,10 +340,6 @@ func TestAuthRepositoryRegisterAndAuthenticateUpsertTokenError(t *testing.T) {
 
 // ошибка при создании нулевого баланса
 func TestAuthRepositoryRegisterAndAuthenticateCreateBalanceError(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)

@@ -7,10 +7,6 @@ import (
 )
 
 func TestNewOrderNumber(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	tests := []struct {
 		name       string
 		num        string
@@ -53,10 +49,6 @@ func TestNewOrderNumber(t *testing.T) {
 }
 
 func TestValid(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	tests := []struct {
 		name   string
 		number int
@@ -97,10 +89,6 @@ func TestValid(t *testing.T) {
 }
 
 func TestChecksum(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	tests := []struct {
 		name   string
 		number int

@@ -14,10 +14,6 @@ import (
 )
 
 func TestBalanceRepositoryGetUserBalance(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -43,10 +39,6 @@ func TestBalanceRepositoryGetUserBalance(t *testing.T) {
 }
 
 func TestBalanceRepositoryGetUserBalanceNotFound(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -69,10 +61,6 @@ func TestBalanceRepositoryGetUserBalanceNotFound(t *testing.T) {
 }
 
 func TestBalanceRepositoryGetUserBalanceQueryError(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -95,10 +83,6 @@ func TestBalanceRepositoryGetUserBalanceQueryError(t *testing.T) {
 }
 
 func TestBalanceRepositoryGetUserWithdrawals(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -128,10 +112,6 @@ func TestBalanceRepositoryGetUserWithdrawals(t *testing.T) {
 }
 
 func TestBalanceRepositoryProcessWithdrawal(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -169,10 +149,6 @@ func TestBalanceRepositoryProcessWithdrawal(t *testing.T) {
 }
 
 func TestBalanceRepositoryProcessWithdrawalBeginError(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -195,10 +171,6 @@ func TestBalanceRepositoryProcessWithdrawalBeginError(t *testing.T) {
 }
 
 func TestBalanceRepositoryProcessWithdrawalUpdateError(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -226,10 +198,6 @@ func TestBalanceRepositoryProcessWithdrawalUpdateError(t *testing.T) {
 }
 
 func TestBalanceRepositoryProcessWithdrawalInsufficientFunds(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -258,10 +226,6 @@ func TestBalanceRepositoryProcessWithdrawalInsufficientFunds(t *testing.T) {
 }
 
 func TestBalanceRepositoryProcessWithdrawalRowsAffectedError(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -291,10 +255,6 @@ func TestBalanceRepositoryProcessWithdrawalRowsAffectedError(t *testing.T) {
 }
 
 func TestBalanceRepositoryProcessWithdrawalInsertError(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)

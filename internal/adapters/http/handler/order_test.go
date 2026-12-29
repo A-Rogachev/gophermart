@@ -52,11 +52,6 @@ func newOrderTestRouter(service OrderService, logger ports.Logger, userID int) *
 }
 
 func TestOrderHandlerGetOrders(t *testing.T) {
-
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	tests := []struct {
 		name       string
 		userID     int
@@ -138,11 +133,6 @@ func (b errorBody) Close() error {
 }
 
 func TestOrderHandlerLoadOrder(t *testing.T) {
-
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	tests := []struct {
 		name       string
 		userID     int

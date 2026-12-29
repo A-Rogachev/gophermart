@@ -30,10 +30,6 @@ func (s MockAuthService) GetUserIDByToken(
 }
 
 func TestAuthMiddleware(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	correctCookieKey := "Authorization"
 	incorrectCookieKey := "Authentification"
 	URI := "/protected"

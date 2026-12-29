@@ -7,10 +7,6 @@ import (
 )
 
 func TestNewOrder(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	tests := []struct {
 		number     string
 		userID     int

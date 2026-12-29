@@ -15,10 +15,6 @@ import (
 )
 
 func TestOrderRepositoryGetOrdersByUserID(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -48,10 +44,6 @@ func TestOrderRepositoryGetOrdersByUserID(t *testing.T) {
 }
 
 func TestOrderRepositoryOrdersByUserIDNotFound(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -74,10 +66,6 @@ func TestOrderRepositoryOrdersByUserIDNotFound(t *testing.T) {
 }
 
 func TestOrderRepositoryGetOrdersQueryError(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -100,10 +88,6 @@ func TestOrderRepositoryGetOrdersQueryError(t *testing.T) {
 }
 
 func TestOrderRepositorySaveOrder(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -129,10 +113,6 @@ func TestOrderRepositorySaveOrder(t *testing.T) {
 }
 
 func TestOrderRepositorySaveOrderExecError(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -158,10 +138,6 @@ func TestOrderRepositorySaveOrderExecError(t *testing.T) {
 }
 
 func TestOrderRepositorySaveOrderRowsAffectedError(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -189,10 +165,6 @@ func TestOrderRepositorySaveOrderRowsAffectedError(t *testing.T) {
 }
 
 func TestOrderRepositorySaveOrderSameUser(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -225,10 +197,6 @@ func TestOrderRepositorySaveOrderSameUser(t *testing.T) {
 }
 
 func TestOrderRepositorySaveOrderOtherUser(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -263,10 +231,6 @@ func TestOrderRepositorySaveOrderOtherUser(t *testing.T) {
 }
 
 func TestOrderRepositorySaveOrderFindOwnerError(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)

@@ -66,10 +66,6 @@ func assertAuthCookie(t *testing.T, resp *http.Response, wantToken string) {
 }
 
 func TestAuthHandlerRegister(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	tests := []struct {
 		name         string
 		body         string
@@ -170,10 +166,6 @@ func TestAuthHandlerRegister(t *testing.T) {
 }
 
 func TestAuthHandlerLogin(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	tests := []struct {
 		name         string
 		body         string

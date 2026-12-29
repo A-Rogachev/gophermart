@@ -33,10 +33,6 @@ func (r *MockBalanceRepository) GetUserWithdrawals(context.Context, int) ([]doma
 }
 
 func TestServiceProcessWithdrawal(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	service := NewBalanceService(&MockBalanceRepository{})
 	ctx := context.Background()
 	orderSum := float64(1.23)

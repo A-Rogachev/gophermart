@@ -56,10 +56,6 @@ func (r *MockAuthRepository) GetUserIDByToken(ctx context.Context, token string)
 }
 
 func TestAuthServiceRegister(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	tests := []struct {
 		name        string
 		password    string
@@ -143,10 +139,6 @@ func makePasswordHash(t *testing.T, password string) string {
 }
 
 func TestAuthServiceLogin(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	password := "password"
 	passwordHash := makePasswordHash(t, password)
 	updateTokenErr := errors.New("update token error")

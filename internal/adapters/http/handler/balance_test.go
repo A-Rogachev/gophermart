@@ -55,11 +55,6 @@ func newBalanceTestRouter(service BalanceService, logger ports.Logger, userID in
 }
 
 func TestBalanceHandlerGetBalance(t *testing.T) {
-
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	tests := []struct {
 		name       string
 		userID     int
@@ -118,11 +113,6 @@ func TestBalanceHandlerGetBalance(t *testing.T) {
 }
 
 func TestBalanceHandlerWithdrawalsInfo(t *testing.T) {
-
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	tests := []struct {
 		name       string
 		userID     int
@@ -191,10 +181,6 @@ func TestBalanceHandlerWithdrawalsInfo(t *testing.T) {
 }
 
 func TestBalanceHandlerDoWithdrawal(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	const uri = "/api/user/balance/withdraw"
 
 	tests := []struct {

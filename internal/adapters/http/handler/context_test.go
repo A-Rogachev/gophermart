@@ -16,10 +16,6 @@ func (c *MockContext) Get(key any) (value any, exists bool) {
 }
 
 func TestGetUserID(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	tests := []struct {
 		name       string
 		c          HandlerContext

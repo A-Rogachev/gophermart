@@ -9,10 +9,6 @@ import (
 )
 
 func TestNewWithdrawal(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	tests := []struct {
 		name        string
 		userID      int
@@ -64,10 +60,6 @@ func TestNewWithdrawal(t *testing.T) {
 }
 
 func TestWithdrawalStruct(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	tests := []struct {
 		name          string
 		w             Withdrawal

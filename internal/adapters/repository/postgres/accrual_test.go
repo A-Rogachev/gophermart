@@ -21,10 +21,6 @@ func (l *AccrualRepositoryTestLogger) Error(message string) {
 }
 
 func TestAccrualRepositoryGetNewOrders(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -48,10 +44,6 @@ func TestAccrualRepositoryGetNewOrders(t *testing.T) {
 }
 
 func TestAccrualRepositoryGetNewOrdersEmpty(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
@@ -75,10 +67,6 @@ func TestAccrualRepositoryGetNewOrdersEmpty(t *testing.T) {
 }
 
 func TestAccrualRepositoryGetNewOrdersQueryError(t *testing.T) {
-	if testing.Short() {
-		t.Skip(skipTestMessage)
-	}
-
 	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
