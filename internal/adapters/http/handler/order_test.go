@@ -86,9 +86,8 @@ func TestOrderHandlerGetOrders(t *testing.T) {
 			orders:     []domain.Order{{Number: "12345678903", UserID: loggedUserID, Status: "NEW"}},
 			wantStatus: http.StatusOK,
 			wantBody: fmt.Sprintf(
-				`[{"number":"%s","user_id":%d,"status":"NEW","uploaded_at":"","accrual":0}]`,
+				`[{"number":"%s","status":"NEW","uploaded_at":"","accrual":0}]`,
 				validOrderNumber,
-				loggedUserID,
 			),
 			wantCalled: true,
 		},

@@ -15,7 +15,6 @@ import (
 )
 
 func TestOrderRepositoryGetOrdersByUserID(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -44,7 +43,6 @@ func TestOrderRepositoryGetOrdersByUserID(t *testing.T) {
 }
 
 func TestOrderRepositoryOrdersByUserIDNotFound(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -66,7 +64,6 @@ func TestOrderRepositoryOrdersByUserIDNotFound(t *testing.T) {
 }
 
 func TestOrderRepositoryGetOrdersQueryError(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -88,7 +85,6 @@ func TestOrderRepositoryGetOrdersQueryError(t *testing.T) {
 }
 
 func TestOrderRepositorySaveOrder(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -113,7 +109,6 @@ func TestOrderRepositorySaveOrder(t *testing.T) {
 }
 
 func TestOrderRepositorySaveOrderExecError(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -138,7 +133,6 @@ func TestOrderRepositorySaveOrderExecError(t *testing.T) {
 }
 
 func TestOrderRepositorySaveOrderRowsAffectedError(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -165,7 +159,6 @@ func TestOrderRepositorySaveOrderRowsAffectedError(t *testing.T) {
 }
 
 func TestOrderRepositorySaveOrderSameUser(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -197,7 +190,6 @@ func TestOrderRepositorySaveOrderSameUser(t *testing.T) {
 }
 
 func TestOrderRepositorySaveOrderOtherUser(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -231,7 +223,6 @@ func TestOrderRepositorySaveOrderOtherUser(t *testing.T) {
 }
 
 func TestOrderRepositorySaveOrderFindOwnerError(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()

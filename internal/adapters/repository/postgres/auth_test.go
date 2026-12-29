@@ -20,7 +20,6 @@ const (
 )
 
 func TestAuthRepositoryGetUserIDByToken(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -42,7 +41,6 @@ func TestAuthRepositoryGetUserIDByToken(t *testing.T) {
 }
 
 func TestAuthRepositoryGetUserIDByTokenNotFound(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -65,7 +63,6 @@ func TestAuthRepositoryGetUserIDByTokenNotFound(t *testing.T) {
 }
 
 func TestAuthRepositoryUpsertToken(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -92,7 +89,6 @@ func TestAuthRepositoryUpsertToken(t *testing.T) {
 }
 
 func TestAuthRepositoryUpsertTokenError(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -112,7 +108,6 @@ func TestAuthRepositoryUpsertTokenError(t *testing.T) {
 }
 
 func TestAuthRepositoryFindByLogin(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -142,7 +137,6 @@ func TestAuthRepositoryFindByLogin(t *testing.T) {
 }
 
 func TestAuthRepositoryFindByLoginNotFound(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -165,7 +159,6 @@ func TestAuthRepositoryFindByLoginNotFound(t *testing.T) {
 }
 
 func TestAuthRepositoryFindByLoginQueryError(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -186,7 +179,6 @@ func TestAuthRepositoryFindByLoginQueryError(t *testing.T) {
 }
 
 func TestAuthRepositoryRegisterAndAuthenticate(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -229,7 +221,6 @@ func TestAuthRepositoryRegisterAndAuthenticate(t *testing.T) {
 
 // ошибка в начале транзакции
 func TestAuthRepositoryRegisterAndAuthenticateBeginError(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -252,7 +243,6 @@ func TestAuthRepositoryRegisterAndAuthenticateBeginError(t *testing.T) {
 
 // пользователь уже сущеcтвует
 func TestAuthRepositoryRegisterAndAuthenticateLoginAlreadyExists(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -278,7 +268,6 @@ func TestAuthRepositoryRegisterAndAuthenticateLoginAlreadyExists(t *testing.T) {
 
 // ошибка при создании пользователя
 func TestAuthRepositoryRegisterAndAuthenticateInsertUserError(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -306,7 +295,6 @@ func TestAuthRepositoryRegisterAndAuthenticateInsertUserError(t *testing.T) {
 
 // ошибка при сохранении токена
 func TestAuthRepositoryRegisterAndAuthenticateUpsertTokenError(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -340,7 +328,6 @@ func TestAuthRepositoryRegisterAndAuthenticateUpsertTokenError(t *testing.T) {
 
 // ошибка при создании нулевого баланса
 func TestAuthRepositoryRegisterAndAuthenticateCreateBalanceError(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()

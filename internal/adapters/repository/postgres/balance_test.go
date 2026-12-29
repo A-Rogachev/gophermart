@@ -14,7 +14,6 @@ import (
 )
 
 func TestBalanceRepositoryGetUserBalance(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -39,7 +38,6 @@ func TestBalanceRepositoryGetUserBalance(t *testing.T) {
 }
 
 func TestBalanceRepositoryGetUserBalanceNotFound(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -61,7 +59,6 @@ func TestBalanceRepositoryGetUserBalanceNotFound(t *testing.T) {
 }
 
 func TestBalanceRepositoryGetUserBalanceQueryError(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -83,7 +80,6 @@ func TestBalanceRepositoryGetUserBalanceQueryError(t *testing.T) {
 }
 
 func TestBalanceRepositoryGetUserWithdrawals(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -112,7 +108,6 @@ func TestBalanceRepositoryGetUserWithdrawals(t *testing.T) {
 }
 
 func TestBalanceRepositoryProcessWithdrawal(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -149,7 +144,6 @@ func TestBalanceRepositoryProcessWithdrawal(t *testing.T) {
 }
 
 func TestBalanceRepositoryProcessWithdrawalBeginError(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -171,7 +165,6 @@ func TestBalanceRepositoryProcessWithdrawalBeginError(t *testing.T) {
 }
 
 func TestBalanceRepositoryProcessWithdrawalUpdateError(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -198,7 +191,6 @@ func TestBalanceRepositoryProcessWithdrawalUpdateError(t *testing.T) {
 }
 
 func TestBalanceRepositoryProcessWithdrawalInsufficientFunds(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -226,7 +218,6 @@ func TestBalanceRepositoryProcessWithdrawalInsufficientFunds(t *testing.T) {
 }
 
 func TestBalanceRepositoryProcessWithdrawalRowsAffectedError(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
@@ -255,7 +246,6 @@ func TestBalanceRepositoryProcessWithdrawalRowsAffectedError(t *testing.T) {
 }
 
 func TestBalanceRepositoryProcessWithdrawalInsertError(t *testing.T) {
-	t.Parallel()
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
