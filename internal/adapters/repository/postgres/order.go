@@ -67,7 +67,7 @@ func (r *OrderRepository) GetOrdersByUserID(
 	ctx context.Context,
 	userID int,
 ) ([]domain.Order, error) {
-	var orders []domain.Order
+	orders := make([]domain.Order, 0)
 
 	rows, err := r.conn.QueryContext(ctx, getOrders, userID)
 	if err != nil {

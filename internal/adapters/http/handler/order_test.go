@@ -81,7 +81,7 @@ func TestOrderHandlerGetOrders(t *testing.T) {
 			wantStatus: http.StatusInternalServerError,
 		},
 		{
-			name:       "#2 success with orders",
+			name:       "#4 success with orders",
 			userID:     loggedUserID,
 			orders:     []domain.Order{{Number: "12345678903", UserID: loggedUserID, Status: "NEW"}},
 			wantStatus: http.StatusOK,

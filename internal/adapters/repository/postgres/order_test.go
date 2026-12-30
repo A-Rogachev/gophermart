@@ -55,7 +55,7 @@ func TestOrderRepositoryOrdersByUserIDNotFound(t *testing.T) {
 
 	got, err := repo.GetOrdersByUserID(context.Background(), userID)
 
-	assert.Nil(t, got, "response doesn't match")
+	assert.Equal(t, len(got), 0, "response doesn't match")
 
 	require.Error(t, err)
 	assert.ErrorIs(t, err, sql.ErrNoRows)
@@ -76,7 +76,7 @@ func TestOrderRepositoryGetOrdersQueryError(t *testing.T) {
 
 	got, err := repo.GetOrdersByUserID(context.Background(), userID)
 
-	assert.Nil(t, got, "response doesn't match")
+	assert.Equal(t, len(got), 0, "response doesn't match")
 
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "database is unavailable")

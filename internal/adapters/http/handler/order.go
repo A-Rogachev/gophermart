@@ -97,7 +97,7 @@ func (h *OrderHandler) getOrders(c *gin.Context) {
 		c.AbortWithStatus(http.StatusInternalServerError)
 		return
 	}
-	if orders == nil {
+	if len(orders) == 0 {
 		c.Status(http.StatusNoContent)
 		return
 	}
