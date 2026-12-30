@@ -32,34 +32,29 @@ func (c *compressWriter) Unwrap() http.ResponseWriter {
 }
 
 func (c *compressWriter) WriteHeader(statusCode int) {
-	if c.wroteHeader {
-		return
-	}
-	c.wroteHeader = true
-	contentType := c.Header().Get("Content-Type")
-	if contentType == "" {
-		c.ResponseWriter.WriteHeader(statusCode)
-		return
-	}
-
-	c.compress = statusCode >=
-		http.StatusOK && statusCode < http.StatusMultipleChoices && isCompressible(contentType)
-	if c.compress {
-		c.Header().Set("Content-Encoding", "gzip")
-		c.Header().Add("Vary", "Accept-Encoding")
-		c.Header().Del("Content-Length")
-		c.zw = gzip.NewWriter(c.ResponseWriter)
-	}
 	c.ResponseWriter.WriteHeader(statusCode)
 }
 
 func (c *compressWriter) Write(data []byte) (int, error) {
 	if !c.wroteHeader {
-		if c.Header().Get("Content-Type") == "" {
-			c.Header().Set("Content-Type", http.DetectContentType(data))
+		c.wroteHeader = true
+
+		contentType := c.Header().Get("Content-Type")
+		statusCode := c.ResponseWriter.Status()
+
+		c.compress = statusCode >= http.StatusOK &&
+			statusCode < http.StatusMultipleChoices &&
+			statusCode != http.StatusNoContent &&
+			isCompressible(contentType)
+
+		if c.compress {
+			c.Header().Set("Content-Encoding", "gzip")
+			c.Header().Add("Vary", "Accept-Encoding")
+			c.Header().Del("Content-Length")
+			c.zw = gzip.NewWriter(c.ResponseWriter)
 		}
-		c.WriteHeader(http.StatusOK)
 	}
+
 	if c.compress {
 		return c.zw.Write(data)
 	}
@@ -116,10 +111,8 @@ func newCompressReader(r io.ReadCloser) (*compressReader, error) {
 
 func GzipMiddleware(logger ports.Logger) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		gzipOn := false
 		request := c.Request
 		if strings.Contains(request.Header.Get("Content-Encoding"), "gzip") {
-			gzipOn = true
 			compReader, err := newCompressReader(request.Body)
 			if err != nil {
 				logger.Error(fmt.Sprintf("gzip request error: %s", err))
@@ -131,14 +124,16 @@ func GzipMiddleware(logger ports.Logger) gin.HandlerFunc {
 			defer compReader.Close()
 		}
 
-		if !gzipOn {
+		if !strings.Contains(request.Header.Get("Accept-Encoding"), "gzip") {
 			c.Next()
 			return
 		}
 
 		ow := c.Writer
+
 		cw := newCompressWriter(ow)
 		c.Writer = cw
+		cw.Header().Set("Content-Type", "application/json")
 
 		c.Next()
 
