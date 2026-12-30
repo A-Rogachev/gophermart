@@ -98,14 +98,15 @@ func (h *BalanceHandler) doWithdrawal(c *gin.Context) {
 	if err != nil {
 		if errors.Is(err, domain.ErrInsufficientFunds) {
 			c.Status(http.StatusPaymentRequired)
-			return
 		} else if errors.Is(err, domain.ErrInvalidOrderNumber) {
 			c.JSON(http.StatusUnprocessableEntity, gin.H{"error": err.Error()})
-			return
+		} else if errors.Is(err, domain.ErrInvalidWithdrawalSum) {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		} else {
 			h.logger.Error(err.Error())
 			c.AbortWithStatus(http.StatusInternalServerError)
 		}
+		return
 	}
 	c.Status(http.StatusOK)
 }
