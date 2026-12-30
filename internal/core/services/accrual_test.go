@@ -112,7 +112,7 @@ func TestAccrualClientGetAccrualStatus(t *testing.T) {
 			}))
 			defer server.Close()
 
-			client := NewAccrualClient(server.URL, nil, server.Client(), logger)
+			client, _ := NewAccrualClient(server.URL, nil, server.Client(), logger)
 			got, err := client.GetAccrualStatus(context.Background(), validOrderNumber)
 
 			assert.Equal(t, test.want, got)

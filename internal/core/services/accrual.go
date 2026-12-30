@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"sync"
 	"time"
 
@@ -57,15 +58,19 @@ func NewAccrualClient(
 	repository AccrualRepository,
 	httpClient *http.Client,
 	logger ports.Logger,
-) *AccrualClient {
+) (*AccrualClient, error) {
+	address, err := url.JoinPath(accrualURI, "api/orders/")
+	if err != nil {
+		return nil, fmt.Errorf("update order: %w", err)
+	}
 	return &AccrualClient{
 		sender:     httpClient,
-		address:    accrualURI + "/api/orders/",
+		address:    address,
 		orderCh:    make(chan string, RegisterOrderBufferSize),
 		repository: repository,
 		logger:     logger,
 		limiter:    NewRateLimiter(),
-	}
+	}, nil
 }
 
 func (a *AccrualClient) Stop() {

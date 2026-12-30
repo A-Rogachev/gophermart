@@ -72,12 +72,16 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	accrualClient := services.NewAccrualClient(
+	accrualClient, err := services.NewAccrualClient(
 		cfg.AccrualSysCfg.Address,
 		accrualRepo,
 		&http.Client{Timeout: time.Duration(10 * time.Second)},
 		appLogger,
 	)
+	if err != nil {
+		appLogger.Error(err.Error())
+		return
+	}
 	go accrualClient.Run(ctx)
 	defer accrualClient.Stop()
 

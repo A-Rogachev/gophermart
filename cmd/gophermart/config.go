@@ -31,23 +31,10 @@ type AccrualServiceConfig struct {
 func LoadConfig() (ServerConfig, error) {
 	var cfg ServerConfig
 
-	flag.StringVar(&cfg.ServerAddress, "a", DefaultServerAddress, "address and port to run server")
-	flag.StringVar(&cfg.LogLevel, "log-level", DefaultLogLevel, "log level")
-
-	flag.StringVar(&cfg.DBconfig.DSN, "d", "", "database connection settings")
-	flag.StringVar(&cfg.DBconfig.DriverName, "dn", DefaultDBDriverName, "driver name")
-
-	flag.StringVar(&cfg.AccrualSysCfg.Address, "r", ":8090/api/orders", "accrual system address")
-
-	flag.Parse()
-
+	// чтение из переменных среды
 	accrualAddr, ok := os.LookupEnv("ACCRUAL_SYSTEM_ADDRESS")
 	if ok && accrualAddr != "" {
 		cfg.AccrualSysCfg.Address = accrualAddr
-	}
-	// ранний выход если адрес системы начисления баллов не передан пользователем
-	if cfg.AccrualSysCfg.Address == "" {
-		return cfg, errors.New("accrual system address not provided")
 	}
 
 	serverAddr, ok := os.LookupEnv("RUN_ADDRESS")
@@ -58,6 +45,22 @@ func LoadConfig() (ServerConfig, error) {
 	dbURI, ok := os.LookupEnv("DATABASE_URI")
 	if ok && dbURI != "" {
 		cfg.DBconfig.DSN = dbURI
+	}
+
+	// парсинг флагов
+	flag.StringVar(&cfg.ServerAddress, "a", DefaultServerAddress, "address and port to run server")
+	flag.StringVar(&cfg.LogLevel, "log-level", DefaultLogLevel, "log level")
+
+	flag.StringVar(&cfg.DBconfig.DSN, "d", "", "database connection settings")
+	flag.StringVar(&cfg.DBconfig.DriverName, "dn", DefaultDBDriverName, "driver name")
+
+	flag.StringVar(&cfg.AccrualSysCfg.Address, "r", "", "accrual system address")
+
+	flag.Parse()
+
+	// ранний выход если адрес системы начисления баллов не передан пользователем
+	if cfg.AccrualSysCfg.Address == "" {
+		return cfg, errors.New("accrual system address not provided")
 	}
 	// ранний выход если адрес для подключения к БД не передан пользователем
 	if cfg.DBconfig.DSN == "" {
