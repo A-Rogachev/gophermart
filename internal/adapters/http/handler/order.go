@@ -5,11 +5,14 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"strings"
 
 	"github.com/A-Rogachev/gophermart/internal/core/domain"
 	ports "github.com/A-Rogachev/gophermart/internal/core/ports"
 	"github.com/gin-gonic/gin"
 )
+
+const maxOrderNumberRequestSizeBytes = 100
 
 type OrderService interface {
 	CreateOrder(context.Context, string, int) error
@@ -48,9 +51,17 @@ func (h *OrderHandler) loadOrderNumber(c *gin.Context) {
 
 	var bodyBytes []byte
 
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxOrderNumberRequestSizeBytes)
 	bodyBytes, err := io.ReadAll(c.Request.Body)
+
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": InvalidRequestBodyMsg})
+		errMessage := err.Error()
+		if strings.Contains(errMessage, "request body too large") {
+			errMessage = "request body too large"
+		} else {
+			errMessage = InvalidRequestBodyMsg
+		}
+		c.JSON(http.StatusBadRequest, gin.H{"error": errMessage})
 		return
 	}
 
