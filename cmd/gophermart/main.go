@@ -7,17 +7,21 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"reflect"
+	"strings"
 	"syscall"
 	"time"
 
 	"github.com/A-Rogachev/gophermart/internal/adapters/http/handler"
 	"github.com/A-Rogachev/gophermart/internal/adapters/http/middleware"
+	"github.com/go-playground/validator/v10"
 
 	"github.com/A-Rogachev/gophermart/internal/adapters/logger"
 	db "github.com/A-Rogachev/gophermart/internal/adapters/repository/postgres"
 	"github.com/A-Rogachev/gophermart/internal/core/services"
 	"github.com/fvbock/endless"
 	"github.com/gin-gonic/gin"
+	"github.com/gin-gonic/gin/binding"
 )
 
 func main() {
@@ -40,6 +44,16 @@ func main() {
 	orderRepo := db.NewOrderRepository(conn, appLogger)
 	balanceRepo := db.NewBalanceRepository(conn, appLogger)
 	accrualRepo := db.NewAccrualRepository(conn, appLogger)
+
+	if v, ok := binding.Validator.Engine().(*validator.Validate); ok {
+		v.RegisterTagNameFunc(func(fld reflect.StructField) string {
+			name := strings.SplitN(fld.Tag.Get("json"), ",", 2)[0]
+			if name == "-" {
+				return ""
+			}
+			return name
+		})
+	}
 
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
