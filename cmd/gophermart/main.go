@@ -19,7 +19,6 @@ import (
 	"github.com/A-Rogachev/gophermart/internal/adapters/logger"
 	db "github.com/A-Rogachev/gophermart/internal/adapters/repository/postgres"
 	"github.com/A-Rogachev/gophermart/internal/core/services"
-	"github.com/fvbock/endless"
 	"github.com/gin-gonic/gin"
 	"github.com/gin-gonic/gin/binding"
 )
@@ -99,8 +98,23 @@ func main() {
 	go accrualClient.Run(ctx)
 	defer accrualClient.Stop()
 
-	if err := endless.ListenAndServe(cfg.ServerAddress, r); err != nil {
-		appLogger.Error(err.Error())
+	server := &http.Server{Addr: cfg.ServerAddress, Handler: r.Handler()}
+
+	go func() {
+		appLogger.Info(fmt.Sprintf("Start server on %s ...", server.Addr))
+		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			appLogger.Fatal(fmt.Sprintf("listen: %s\n", err.Error()))
+		}
+	}()
+
+	<-ctx.Done()
+	appLogger.Info("Shutdown Server ...")
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := server.Shutdown(ctx); err != nil {
+		appLogger.Error(fmt.Sprintf("Server Shutdown: %s", err.Error()))
 	}
-	appLogger.Info(fmt.Sprintf("Server on %s stopped", cfg.ServerAddress))
+	appLogger.Info("Server stopped gracefully")
+
 }
