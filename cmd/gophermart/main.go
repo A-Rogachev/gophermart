@@ -40,9 +40,9 @@ func main() {
 		log.Fatalf("Migration failed: %v", err)
 	}
 
-	authRepo := db.NewAuthRepository(conn, appLogger)
-	orderRepo := db.NewOrderRepository(conn, appLogger)
-	balanceRepo := db.NewBalanceRepository(conn, appLogger)
+	authRepo := db.NewAuthRepository(conn)
+	orderRepo := db.NewOrderRepository(conn)
+	balanceRepo := db.NewBalanceRepository(conn)
 	accrualRepo := db.NewAccrualRepository(conn, appLogger)
 
 	if v, ok := binding.Validator.Engine().(*validator.Validate); ok {

@@ -80,7 +80,6 @@ func (r *AccrualRepository) UpdateAccrual(
 ) error {
 	tx, err := r.conn.BeginTx(ctx, nil)
 	if err != nil {
-		r.logger.Error(err.Error())
 		return err
 	}
 	defer tx.Rollback()
@@ -100,7 +99,6 @@ func (r *AccrualRepository) UpdateAccrual(
 	}
 
 	if err != nil {
-		r.logger.Error(err.Error())
 		return fmt.Errorf("update order: %w", err)
 	}
 
@@ -111,13 +109,11 @@ func (r *AccrualRepository) UpdateAccrual(
 		userID,
 	)
 	if err != nil {
-		r.logger.Error(err.Error())
 		return fmt.Errorf("update balance: %w", err)
 	}
 
 	affected, err := result.RowsAffected()
 	if err != nil {
-		r.logger.Error(err.Error())
 		return err
 	}
 

@@ -19,7 +19,7 @@ func TestOrderRepositoryGetOrdersByUserID(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewOrderRepository(db, nil)
+	repo := NewOrderRepository(db)
 
 	mock.ExpectQuery(regexp.QuoteMeta(getOrders)).
 		WithArgs(userID).
@@ -47,7 +47,7 @@ func TestOrderRepositoryOrdersByUserIDNotFound(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewOrderRepository(db, nil)
+	repo := NewOrderRepository(db)
 
 	mock.ExpectQuery(regexp.QuoteMeta(getOrders)).
 		WithArgs(userID).
@@ -68,7 +68,7 @@ func TestOrderRepositoryGetOrdersQueryError(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewOrderRepository(db, nil)
+	repo := NewOrderRepository(db)
 
 	mock.ExpectQuery(regexp.QuoteMeta(getOrders)).
 		WithArgs(userID).
@@ -89,7 +89,7 @@ func TestOrderRepositorySaveOrder(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewOrderRepository(db, nil)
+	repo := NewOrderRepository(db)
 
 	order := ports.CreateOrderInput{
 		UserID: userID,
@@ -113,7 +113,7 @@ func TestOrderRepositorySaveOrderExecError(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewOrderRepository(db, nil)
+	repo := NewOrderRepository(db)
 
 	order := ports.CreateOrderInput{
 		UserID: userID,
@@ -137,7 +137,7 @@ func TestOrderRepositorySaveOrderRowsAffectedError(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewOrderRepository(db, nil)
+	repo := NewOrderRepository(db)
 
 	order := ports.CreateOrderInput{
 		UserID: userID,
@@ -163,7 +163,7 @@ func TestOrderRepositorySaveOrderSameUser(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewOrderRepository(db, nil)
+	repo := NewOrderRepository(db)
 
 	order := ports.CreateOrderInput{
 		UserID: userID,
@@ -194,7 +194,7 @@ func TestOrderRepositorySaveOrderOtherUser(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewOrderRepository(db, nil)
+	repo := NewOrderRepository(db)
 
 	order := ports.CreateOrderInput{
 		UserID: userID,
@@ -227,7 +227,7 @@ func TestOrderRepositorySaveOrderFindOwnerError(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewOrderRepository(db, nil)
+	repo := NewOrderRepository(db)
 
 	order := ports.CreateOrderInput{
 		UserID: userID,

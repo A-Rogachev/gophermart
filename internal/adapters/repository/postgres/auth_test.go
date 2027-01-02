@@ -24,7 +24,7 @@ func TestAuthRepositoryGetUserIDByToken(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewAuthRepository(db, nil)
+	repo := NewAuthRepository(db)
 
 	token := "some_token"
 	mock.ExpectQuery(regexp.QuoteMeta(getUserIDByToken)).
@@ -45,7 +45,7 @@ func TestAuthRepositoryGetUserIDByTokenNotFound(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewAuthRepository(db, nil)
+	repo := NewAuthRepository(db)
 
 	token := "unknown-token"
 	mock.ExpectQuery(regexp.QuoteMeta(getUserIDByToken)).
@@ -67,7 +67,7 @@ func TestAuthRepositoryUpsertToken(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewAuthRepository(db, nil)
+	repo := NewAuthRepository(db)
 
 	userID := 1
 	token := "new-token"
@@ -93,7 +93,7 @@ func TestAuthRepositoryUpsertTokenError(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewAuthRepository(db, nil)
+	repo := NewAuthRepository(db)
 	userID, token := 1, "new-token"
 
 	mock.ExpectExec(regexp.QuoteMeta(upsertToken)).
@@ -112,7 +112,7 @@ func TestAuthRepositoryFindByLogin(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewAuthRepository(db, nil)
+	repo := NewAuthRepository(db)
 
 	login := "user"
 	hashedPassword := "hashed-password"
@@ -141,7 +141,7 @@ func TestAuthRepositoryFindByLoginNotFound(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewAuthRepository(db, nil)
+	repo := NewAuthRepository(db)
 	login := "unknown-user"
 
 	mock.ExpectQuery(regexp.QuoteMeta(findUser)).
@@ -163,7 +163,7 @@ func TestAuthRepositoryFindByLoginQueryError(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewAuthRepository(db, nil)
+	repo := NewAuthRepository(db)
 	login := "user"
 
 	mock.ExpectQuery(regexp.QuoteMeta(findUser)).
@@ -183,7 +183,7 @@ func TestAuthRepositoryRegisterAndAuthenticate(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewAuthRepository(db, nil)
+	repo := NewAuthRepository(db)
 
 	mock.ExpectBegin()
 	mock.ExpectQuery(regexp.QuoteMeta(insertUser)).
@@ -225,7 +225,7 @@ func TestAuthRepositoryRegisterAndAuthenticateBeginError(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewAuthRepository(db, nil)
+	repo := NewAuthRepository(db)
 
 	mock.ExpectBegin().
 		WillReturnError(ErrDB)
@@ -247,7 +247,7 @@ func TestAuthRepositoryRegisterAndAuthenticateLoginAlreadyExists(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewAuthRepository(db, nil)
+	repo := NewAuthRepository(db)
 
 	mock.ExpectBegin()
 	mock.ExpectQuery(regexp.QuoteMeta(insertUser)).
@@ -272,7 +272,7 @@ func TestAuthRepositoryRegisterAndAuthenticateInsertUserError(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewAuthRepository(db, nil)
+	repo := NewAuthRepository(db)
 
 	mock.ExpectBegin()
 	mock.ExpectQuery(regexp.QuoteMeta(insertUser)).
@@ -299,7 +299,7 @@ func TestAuthRepositoryRegisterAndAuthenticateUpsertTokenError(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewAuthRepository(db, nil)
+	repo := NewAuthRepository(db)
 
 	mock.ExpectBegin()
 	mock.ExpectQuery(regexp.QuoteMeta(insertUser)).
@@ -332,7 +332,7 @@ func TestAuthRepositoryRegisterAndAuthenticateCreateBalanceError(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewAuthRepository(db, nil)
+	repo := NewAuthRepository(db)
 
 	mock.ExpectBegin()
 	mock.ExpectQuery(regexp.QuoteMeta(insertUser)).
@@ -372,7 +372,7 @@ func TestAuthRepositoryRegisterAndAuthenticateCommitError(t *testing.T) {
 	require.NoError(t, err)
 	defer db.Close()
 
-	repo := NewAuthRepository(db, nil)
+	repo := NewAuthRepository(db)
 
 	mock.ExpectBegin()
 

@@ -52,12 +52,11 @@ const createZeroBalance = `
 `
 
 type AuthRepository struct {
-	conn   *sql.DB
-	logger ports.Logger
+	conn *sql.DB
 }
 
-func NewAuthRepository(conn *sql.DB, logger ports.Logger) *AuthRepository {
-	return &AuthRepository{conn: conn, logger: logger}
+func NewAuthRepository(conn *sql.DB) *AuthRepository {
+	return &AuthRepository{conn: conn}
 }
 
 func (r *AuthRepository) RegisterAndAuthenticate(

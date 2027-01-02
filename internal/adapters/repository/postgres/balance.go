@@ -8,7 +8,6 @@ import (
 	"math"
 
 	"github.com/A-Rogachev/gophermart/internal/core/domain"
-	"github.com/A-Rogachev/gophermart/internal/core/ports"
 )
 
 const getUserBalance = `
@@ -39,12 +38,11 @@ const insertWithdrawalQuery = `
 `
 
 type BalanceRepository struct {
-	conn   *sql.DB
-	logger ports.Logger
+	conn *sql.DB
 }
 
-func NewBalanceRepository(conn *sql.DB, logger ports.Logger) *BalanceRepository {
-	return &BalanceRepository{conn: conn, logger: logger}
+func NewBalanceRepository(conn *sql.DB) *BalanceRepository {
+	return &BalanceRepository{conn: conn}
 }
 
 func (r *BalanceRepository) GetUserBalance(

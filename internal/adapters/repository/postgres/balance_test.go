@@ -18,7 +18,7 @@ func TestBalanceRepositoryGetUserBalance(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewBalanceRepository(db, nil)
+	repo := NewBalanceRepository(db)
 
 	mock.ExpectQuery(regexp.QuoteMeta(getUserBalance)).
 		WithArgs(userID).
@@ -42,7 +42,7 @@ func TestBalanceRepositoryGetUserBalanceNotFound(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewBalanceRepository(db, nil)
+	repo := NewBalanceRepository(db)
 
 	mock.ExpectQuery(regexp.QuoteMeta(getUserBalance)).
 		WithArgs(userID).
@@ -63,7 +63,7 @@ func TestBalanceRepositoryGetUserBalanceQueryError(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewBalanceRepository(db, nil)
+	repo := NewBalanceRepository(db)
 
 	mock.ExpectQuery(regexp.QuoteMeta(getUserBalance)).
 		WithArgs(userID).
@@ -84,7 +84,7 @@ func TestBalanceRepositoryGetUserWithdrawals(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewBalanceRepository(db, nil)
+	repo := NewBalanceRepository(db)
 
 	mock.ExpectQuery(regexp.QuoteMeta(getUserWithdrawals)).
 		WithArgs(userID).
@@ -112,7 +112,7 @@ func TestBalanceRepositoryProcessWithdrawal(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewBalanceRepository(db, nil)
+	repo := NewBalanceRepository(db)
 
 	amount := 2.34
 	amountInCents := int64(234)
@@ -147,7 +147,7 @@ func TestBalanceRepositoryProcessWithdrawalBeginError(t *testing.T) {
 	db, mock, err := sqlmock.New()
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
-	repo := NewBalanceRepository(db, nil)
+	repo := NewBalanceRepository(db)
 
 	mock.ExpectBegin().
 		WillReturnError(ErrDB)
@@ -169,7 +169,7 @@ func TestBalanceRepositoryProcessWithdrawalUpdateError(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewBalanceRepository(db, nil)
+	repo := NewBalanceRepository(db)
 
 	mock.ExpectBegin()
 
@@ -195,7 +195,7 @@ func TestBalanceRepositoryProcessWithdrawalInsufficientFunds(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewBalanceRepository(db, nil)
+	repo := NewBalanceRepository(db)
 
 	mock.ExpectBegin()
 	mock.ExpectExec(regexp.QuoteMeta(withdrawBalanceQuery)).
@@ -222,7 +222,7 @@ func TestBalanceRepositoryProcessWithdrawalRowsAffectedError(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewBalanceRepository(db, nil)
+	repo := NewBalanceRepository(db)
 
 	mock.ExpectBegin()
 	mock.ExpectExec(regexp.QuoteMeta(withdrawBalanceQuery)).
@@ -250,7 +250,7 @@ func TestBalanceRepositoryProcessWithdrawalInsertError(t *testing.T) {
 	require.NoError(t, err, ErrCreatingStubConnectionMsg)
 	defer db.Close()
 
-	repo := NewBalanceRepository(db, nil)
+	repo := NewBalanceRepository(db)
 
 	mock.ExpectBegin()
 	mock.ExpectExec(regexp.QuoteMeta(withdrawBalanceQuery)).

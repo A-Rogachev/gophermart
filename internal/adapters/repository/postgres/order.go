@@ -31,12 +31,11 @@ const getOrders = `
 `
 
 type OrderRepository struct {
-	conn   *sql.DB
-	logger ports.Logger
+	conn *sql.DB
 }
 
-func NewOrderRepository(conn *sql.DB, logger ports.Logger) *OrderRepository {
-	return &OrderRepository{conn: conn, logger: logger}
+func NewOrderRepository(conn *sql.DB) *OrderRepository {
+	return &OrderRepository{conn: conn}
 }
 
 func (r *OrderRepository) SaveOrder(ctx context.Context, order ports.CreateOrderInput) error {
