@@ -18,7 +18,7 @@ func NewWithdrawal(userID int, order string, sum float64) (*Withdrawal, error) {
 	if err != nil {
 		return nil, err
 	}
-	if sum <= 0 {
+	if sum < 0 {
 		return nil, ErrInvalidWithdrawalSum
 	}
 	return &Withdrawal{

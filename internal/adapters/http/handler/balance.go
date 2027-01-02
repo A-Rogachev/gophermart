@@ -75,8 +75,8 @@ func (h *BalanceHandler) withdrawalsInfo(c *gin.Context) {
 }
 
 type WithdrawalForm struct {
-	Order string  `json:"order" binding:"required"`
-	Sum   float64 `json:"sum" binding:"required"`
+	Order string   `json:"order" binding:"required"`
+	Sum   *float64 `json:"sum" binding:"required,min=0"`
 }
 
 func (h *BalanceHandler) doWithdrawal(c *gin.Context) {
@@ -93,7 +93,7 @@ func (h *BalanceHandler) doWithdrawal(c *gin.Context) {
 		return
 	}
 
-	newWD := ports.WithdrawalInput{UserID: userID, OrderNumber: form.Order, Sum: form.Sum}
+	newWD := ports.WithdrawalInput{UserID: userID, OrderNumber: form.Order, Sum: *form.Sum}
 	err := h.balanceService.ProcessWithdrawal(c.Request.Context(), newWD)
 	if err != nil {
 		if errors.Is(err, domain.ErrInsufficientFunds) {
